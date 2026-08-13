@@ -1,0 +1,95 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from '$lib/supabase/types';
+import type { Location } from '$lib/types/location';
+import type { PractitionerWithLocation } from '$lib/types/practitioner';
+import { SEED_LOCATIONS, SEED_PRACTITIONERS } from '$lib/data/seed';
+import { PUBLIC_SUPABASE_URL } from '$env/static/public';
+
+function isSupabaseConfigured(): boolean {
+	return Boolean(
+		PUBLIC_SUPABASE_URL &&
+			!PUBLIC_SUPABASE_URL.includes('your-project') &&
+			PUBLIC_SUPABASE_URL.startsWith('http')
+	);
+}
+
+export async function getLocations(
+	supabase: SupabaseClient<Database>
+): Promise<Location[]> {
+	if (!isSupabaseConfigured()) return SEED_LOCATIONS;
+
+	const { data, error } = await supabase
+		.from('locations')
+		.select('*')
+		.order('display_order');
+
+	if (error || !data?.length) return SEED_LOCATIONS;
+	return data;
+}
+
+export async function getLocationBySlug(
+	supabase: SupabaseClient<Database>,
+	slug: string
+): Promise<Location | null> {
+	const locations = await getLocations(supabase);
+	return locations.find((l) => l.slug === slug) ?? null;
+}
+
+function locationsFromRow(row: {
+	locations?: Location | Location[] | null;
+	practitioner_locations?: Array<{ locations: Location | null }> | null;
+	location_id?: string | null;
+}): Location[] {
+	if (Array.isArray(row.practitioner_locations)) {
+		return row.practitioner_locations
+			.map((pl) => pl.locations)
+			.filter((l): l is Location => Boolean(l));
+	}
+	if (Array.isArray(row.locations)) return row.locations;
+	if (row.locations) return [row.locations];
+	return [];
+}
+
+export async function getPractitioners(
+	supabase: SupabaseClient<Database>,
+	opts?: { locationId?: string; publishedOnly?: boolean }
+): Promise<PractitionerWithLocation[]> {
+	if (!isSupabaseConfigured()) {
+		let list = SEED_PRACTITIONERS;
+		if (opts?.locationId) {
+			list = list.filter((p) => p.locations.some((l) => l.id === opts.locationId));
+		}
+		return list;
+	}
+
+	let query = supabase
+		.from('practitioners')
+		.select('*, practitioner_locations(locations(*))')
+		.order('display_order');
+
+	if (opts?.publishedOnly !== false) {
+		query = query.eq('published', true);
+	}
+
+	const { data, error } = await query;
+	if (error) return SEED_PRACTITIONERS;
+
+	let list = (data || []).map((row) => ({
+		...row,
+		locations: locationsFromRow(row)
+	})) as PractitionerWithLocation[];
+
+	if (opts?.locationId) {
+		list = list.filter((p) => p.locations.some((l) => l.id === opts.locationId));
+	}
+	return list;
+}
+
+export function photoUrl(path: string | null): string | null {
+	if (!path) return null;
+	if (path.startsWith('http')) return path;
+	if (!isSupabaseConfigured()) return path;
+	return `${PUBLIC_SUPABASE_URL}/storage/v1/object/public/practitioner-photos/${path}`;
+}
+
+export { isSupabaseConfigured };

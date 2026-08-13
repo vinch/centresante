@@ -1,0 +1,482 @@
+<script lang="ts">
+	import { createClient } from '$lib/supabase/client';
+	import { onMount } from 'svelte';
+	import type { PractitionerInsert, PractitionerWithLocation } from '$lib/types/practitioner';
+	import type { Location } from '$lib/types/location';
+	import { photoUrl } from '$lib/data/content';
+
+	let supabase = createClient();
+	let practitioners = $state<PractitionerWithLocation[]>([]);
+	let locations = $state<Location[]>([]);
+	let loading = $state(true);
+	let error = $state<string | null>(null);
+	let showModal = $state(false);
+	let editingId = $state<string | null>(null);
+	let saving = $state(false);
+	let photoFile = $state<File | null>(null);
+
+	let formData = $state<PractitionerInsert>({
+		first_name: '',
+		last_name: '',
+		title: '',
+		specialties: [],
+		phone: '',
+		email: '',
+		photo_path: null,
+		bio: '',
+		display_order: 0,
+		published: true
+	});
+
+	let specialtiesText = $state('');
+	let published = $state(true);
+	let selectedLocationIds = $state<string[]>([]);
+
+	onMount(() => loadData());
+
+	$effect(() => {
+		document.body.style.overflow = showModal ? 'hidden' : '';
+		return () => {
+			document.body.style.overflow = '';
+		};
+	});
+
+	async function loadData() {
+		loading = true;
+		error = null;
+		try {
+			const [{ data: locs, error: locErr }, { data: prats, error: pratErr }] = await Promise.all([
+				supabase.from('locations').select('*').order('display_order'),
+				supabase
+					.from('practitioners')
+					.select('*, practitioner_locations(locations(*))')
+					.order('display_order')
+			]);
+			if (locErr) throw locErr;
+			if (pratErr) throw pratErr;
+			locations = locs || [];
+			practitioners = (prats || []).map((row) => ({
+				...row,
+				locations: (row.practitioner_locations || [])
+					.map((pl) => pl.locations)
+					.filter((l): l is Location => Boolean(l))
+			})) as PractitionerWithLocation[];
+		} catch (err: unknown) {
+			error = err instanceof Error ? err.message : 'Erreur de chargement';
+		} finally {
+			loading = false;
+		}
+	}
+
+	function startAdd() {
+		editingId = null;
+		formData = {
+			first_name: '',
+			last_name: '',
+			title: '',
+			specialties: [],
+			phone: '',
+			email: '',
+			photo_path: null,
+			bio: '',
+			display_order: practitioners.length,
+			published: true
+		};
+		specialtiesText = '';
+		published = true;
+		selectedLocationIds = locations.map((l) => l.id);
+		photoFile = null;
+		showModal = true;
+	}
+
+	function startEdit(p: PractitionerWithLocation) {
+		editingId = p.id;
+		formData = {
+			first_name: p.first_name,
+			last_name: p.last_name,
+			title: p.title,
+			specialties: p.specialties || [],
+			phone: p.phone || '',
+			email: p.email || '',
+			photo_path: p.photo_path,
+			bio: p.bio || '',
+			display_order: p.display_order,
+			published: p.published
+		};
+		specialtiesText = (p.specialties || []).join(', ');
+		published = p.published;
+		selectedLocationIds = p.locations.map((l) => l.id);
+		photoFile = null;
+		showModal = true;
+	}
+
+	async function uploadPhoto(file: File): Promise<string | null> {
+		const ext = file.name.split('.').pop() || 'jpg';
+		const path = `${crypto.randomUUID()}.${ext}`;
+		const { error: upErr } = await supabase.storage
+			.from('practitioner-photos')
+			.upload(path, file, { upsert: true });
+		if (upErr) throw upErr;
+		return path;
+	}
+
+	async function save() {
+		if (!formData.first_name || !formData.last_name || !formData.title) {
+			error = 'Prénom, nom et fonction sont obligatoires';
+			return;
+		}
+		saving = true;
+		error = null;
+		try {
+			let photo_path = formData.photo_path;
+			if (photoFile) {
+				photo_path = await uploadPhoto(photoFile);
+			}
+			const payload = {
+				first_name: formData.first_name.trim(),
+				last_name: formData.last_name.trim(),
+				title: formData.title.trim(),
+				specialties: specialtiesText
+					.split(',')
+					.map((s) => s.trim())
+					.filter(Boolean),
+				phone: formData.phone || null,
+				email: formData.email || null,
+				photo_path,
+				bio: formData.bio || null,
+				display_order: Number(formData.display_order) || 0,
+				published,
+				updated_at: new Date().toISOString()
+			};
+
+			let practitionerId = editingId;
+			if (editingId) {
+				const { error: uErr } = await supabase.from('practitioners').update(payload).eq('id', editingId);
+				if (uErr) throw uErr;
+			} else {
+				const { data: inserted, error: iErr } = await supabase
+					.from('practitioners')
+					.insert([payload])
+					.select('id')
+					.single();
+				if (iErr) throw iErr;
+				practitionerId = inserted.id;
+			}
+
+			if (practitionerId) {
+				const { error: delErr } = await supabase
+					.from('practitioner_locations')
+					.delete()
+					.eq('practitioner_id', practitionerId);
+				if (delErr) throw delErr;
+				if (selectedLocationIds.length) {
+					const { error: insErr } = await supabase.from('practitioner_locations').insert(
+						selectedLocationIds.map((location_id) => ({
+							practitioner_id: practitionerId as string,
+							location_id
+						}))
+					);
+					if (insErr) throw insErr;
+				}
+			}
+			showModal = false;
+			await loadData();
+		} catch (err: unknown) {
+			error = err instanceof Error ? err.message : 'Erreur lors de la sauvegarde';
+		} finally {
+			saving = false;
+		}
+	}
+
+	async function remove(id: string) {
+		if (!confirm('Supprimer ce praticien ?')) return;
+		const { error: dErr } = await supabase.from('practitioners').delete().eq('id', id);
+		if (dErr) {
+			error = dErr.message;
+			return;
+		}
+		await loadData();
+	}
+</script>
+
+<div class="admin-page">
+	<div class="header-row">
+		<h1>Praticiens</h1>
+		<button class="btn" onclick={startAdd}>+ Ajouter</button>
+	</div>
+
+	{#if error}
+		<p class="error">{error}</p>
+	{/if}
+
+	{#if loading}
+		<p>Chargement…</p>
+	{:else if practitioners.length === 0}
+		<p class="empty">Aucun praticien. Ajoutez le premier membre de l'équipe.</p>
+	{:else}
+		<table>
+			<thead>
+				<tr>
+					<th>Photo</th>
+					<th>Nom</th>
+					<th>Fonction</th>
+					<th>Cabinet</th>
+					<th>Publié</th>
+					<th></th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each practitioners as p}
+					<tr>
+						<td>
+							{#if photoUrl(p.photo_path)}
+								<img class="thumb" src={photoUrl(p.photo_path)} alt="" />
+							{:else}
+								<span class="no-photo">—</span>
+							{/if}
+						</td>
+						<td>{p.first_name} {p.last_name}</td>
+						<td>{p.title}</td>
+						<td>{p.locations.map((l) => l.name).join(' · ') || '—'}</td>
+						<td>{p.published ? 'Oui' : 'Non'}</td>
+						<td class="actions">
+							<button onclick={() => startEdit(p)}>Modifier</button>
+							<button class="danger" onclick={() => remove(p.id)}>Supprimer</button>
+						</td>
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+	{/if}
+</div>
+
+{#if showModal}
+	<div
+		class="overlay"
+		role="presentation"
+		onclick={() => (showModal = false)}
+		onkeydown={(e) => e.key === 'Escape' && (showModal = false)}
+	>
+		<div
+			class="modal"
+			role="dialog"
+			aria-modal="true"
+			aria-labelledby="prat-modal-title"
+			onclick={(e) => e.stopPropagation()}
+			onkeydown={(e) => e.stopPropagation()}
+		>
+			<h2 id="prat-modal-title">{editingId ? 'Modifier' : 'Ajouter'} un praticien</h2>
+			<div class="grid">
+				<label
+					>Prénom<input bind:value={formData.first_name} required /></label
+				>
+				<label
+					>Nom<input bind:value={formData.last_name} required /></label
+				>
+				<label class="full"
+					>Fonction<input bind:value={formData.title} required /></label
+				>
+				<label class="full"
+					>Spécialités (séparées par des virgules)<input bind:value={specialtiesText} /></label
+				>
+				<label
+					>Téléphone<input bind:value={formData.phone as string} type="tel" /></label
+				>
+				<label
+					>E-mail<input bind:value={formData.email as string} type="email" /></label
+				>
+				<label class="full">
+					Cabinets
+					<div class="cabs">
+						{#each locations as loc}
+							<label class="check">
+								<input
+									type="checkbox"
+									checked={selectedLocationIds.includes(loc.id)}
+									onchange={() => {
+										selectedLocationIds = selectedLocationIds.includes(loc.id)
+											? selectedLocationIds.filter((id) => id !== loc.id)
+											: [...selectedLocationIds, loc.id];
+									}}
+								/>
+								{loc.name}
+							</label>
+						{/each}
+					</div>
+				</label>
+				<label
+					>Ordre<input type="number" bind:value={formData.display_order} /></label
+				>
+				<label class="full"
+					>Bio<textarea bind:value={formData.bio as string} rows="3"></textarea></label
+				>
+				<label class="full"
+					>Photo<input
+						type="file"
+						accept="image/*"
+						onchange={(e) => {
+							const f = (e.currentTarget as HTMLInputElement).files?.[0];
+							photoFile = f || null;
+						}}
+					/></label
+				>
+				<label class="check"
+					><input type="checkbox" bind:checked={published} /> Publié</label
+				>
+			</div>
+			<div class="modal-actions">
+				<button class="ghost" onclick={() => (showModal = false)}>Annuler</button>
+				<button class="btn" disabled={saving} onclick={save}
+					>{saving ? 'Enregistrement…' : 'Enregistrer'}</button
+				>
+			</div>
+		</div>
+	</div>
+{/if}
+
+<style>
+	.header-row {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 1.5rem;
+	}
+	h1 {
+		margin: 0;
+		color: #0f4f6e;
+	}
+	.btn {
+		background: #1a6f9a;
+		color: #fff;
+		border: none;
+		padding: 0.65rem 1.1rem;
+		border-radius: 4px;
+		cursor: pointer;
+		font-weight: 600;
+	}
+	.error {
+		background: #fdecea;
+		color: #8a1f1a;
+		padding: 0.75rem 1rem;
+		border-radius: 4px;
+	}
+	.empty {
+		background: #fff;
+		padding: 2rem;
+		border-radius: 8px;
+		color: #5a6b76;
+	}
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		background: #fff;
+		border-radius: 8px;
+		overflow: hidden;
+	}
+	th,
+	td {
+		text-align: left;
+		padding: 0.85rem 1rem;
+		border-bottom: 1px solid #e8eef2;
+		font-size: 0.925rem;
+	}
+	th {
+		background: #e8f3f8;
+		color: #0f4f6e;
+	}
+	.thumb {
+		width: 40px;
+		height: 40px;
+		object-fit: cover;
+		border-radius: 4px;
+	}
+	.actions {
+		display: flex;
+		gap: 0.5rem;
+	}
+	.actions button {
+		border: 1px solid #d5e0e7;
+		background: #fff;
+		padding: 0.35rem 0.65rem;
+		border-radius: 4px;
+		cursor: pointer;
+	}
+	.actions .danger {
+		color: #8a1f1a;
+		border-color: #f5c6cb;
+	}
+	.overlay {
+		position: fixed;
+		inset: 0;
+		background: rgba(15, 79, 110, 0.45);
+		display: grid;
+		place-items: center;
+		z-index: 2000;
+		padding: 1rem;
+	}
+	.modal {
+		background: #fff;
+		border-radius: 8px;
+		padding: 1.5rem;
+		width: min(100%, 560px);
+		max-height: 90vh;
+		overflow: auto;
+	}
+	.grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.85rem;
+	}
+	.grid label {
+		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
+		font-size: 0.85rem;
+		font-weight: 600;
+	}
+	.grid .full {
+		grid-column: 1 / -1;
+	}
+	.cabs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem 1.25rem;
+		font-weight: 400;
+	}
+	.grid .check {
+		flex-direction: row;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.grid input,
+	.grid select,
+	.grid textarea {
+		font: inherit;
+		padding: 0.55rem 0.65rem;
+		border: 1px solid #d5e0e7;
+		border-radius: 4px;
+		font-weight: 400;
+	}
+	.modal-actions {
+		display: flex;
+		justify-content: flex-end;
+		gap: 0.75rem;
+		margin-top: 1.25rem;
+	}
+	.ghost {
+		background: none;
+		border: 1px solid #d5e0e7;
+		padding: 0.65rem 1rem;
+		border-radius: 4px;
+		cursor: pointer;
+	}
+	@media (max-width: 640px) {
+		.grid {
+			grid-template-columns: 1fr;
+		}
+		table {
+			display: block;
+			overflow-x: auto;
+		}
+	}
+</style>

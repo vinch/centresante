@@ -1,0 +1,16 @@
+# Centre Santé — projet Supabase
+project_id = "dajyjjogenpgkekgzxou"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage"]
+
+[db]
+port = 54322
+major_version = 17
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["https://www.centresante.be", "https://centresante.be"]
