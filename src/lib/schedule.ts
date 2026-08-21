@@ -101,6 +101,20 @@ export function otherLocationForSlot(
 	return null;
 }
 
+export function locationIdsMissingSlots(
+	slots: Record<string, boolean>,
+	locationIds: string[]
+): string[] {
+	return locationIds.filter((id) => {
+		for (const day of WEEKDAYS) {
+			for (const period of PERIODS) {
+				if (slots[slotKey(id, day.value, period.value)]) return false;
+			}
+		}
+		return true;
+	});
+}
+
 export function findDoubleBookedSlots(
 	slots: Record<string, boolean>,
 	locationIds: string[]
@@ -133,6 +147,15 @@ export function slotLabel(day: number, period: SchedulePeriod): string {
 	const weekday = WEEKDAYS.find((d) => d.value === day);
 	const slot = PERIODS.find((p) => p.value === period);
 	return `${weekday?.full ?? ''} ${slot?.label ?? ''}`.trim().toLowerCase();
+}
+
+export function formatScheduleText(schedules: PractitionerSchedule[]): string {
+	const text = [...schedules]
+		.sort((a, b) => a.day_of_week - b.day_of_week || a.period.localeCompare(b.period))
+		.map((s) => slotLabel(s.day_of_week, s.period))
+		.join(', ');
+	if (!text) return '';
+	return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
 }
 
 export function practitionersAt(

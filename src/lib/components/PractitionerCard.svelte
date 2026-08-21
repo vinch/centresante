@@ -19,6 +19,7 @@
 			cabinetSlug ? `&cabinet=${cabinetSlug}` : ''
 		}`
 	);
+	const hasSchedules = $derived((practitioner.schedules ?? []).length > 0);
 	const locationLabel = $derived(practitioner.locations.map((l) => l.name).join(' · '));
 </script>
 
@@ -35,7 +36,7 @@
 	<div class="body">
 		<h3>{practitioner.first_name} {practitioner.last_name}</h3>
 		<p class="title">{practitioner.title}</p>
-		{#if locationLabel && !locationId}
+		{#if locationLabel && !locationId && !hasSchedules}
 			<p class="loc">{locationLabel}</p>
 		{/if}
 		{#if practitioner.specialties?.length}

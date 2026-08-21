@@ -9,7 +9,7 @@
 	} from '$lib/types/practitioner';
 	import type { Location } from '$lib/types/location';
 	import { photoUrl } from '$lib/data/content';
-	import { PERIODS, WEEKDAYS, slotKey, slotsFromSchedules, schedulesFromSlots, otherLocationForSlot, findDoubleBookedSlots, slotLabel } from '$lib/schedule';
+	import { PERIODS, WEEKDAYS, slotKey, slotsFromSchedules, schedulesFromSlots, otherLocationForSlot, findDoubleBookedSlots, locationIdsMissingSlots, slotLabel } from '$lib/schedule';
 
 	let supabase = createClient();
 	let practitioners = $state<PractitionerWithLocation[]>([]);
@@ -164,6 +164,16 @@
 		if (!formData.first_name || !formData.last_name || !formData.title) {
 			formError = 'Prénom, nom et fonction sont obligatoires';
 			error = formError;
+			return;
+		}
+		if (!selectedLocationIds.length) {
+			formError = 'Sélectionnez au moins un cabinet et cochez au moins un créneau.';
+			return;
+		}
+		const missingSlots = locationIdsMissingSlots(slots, selectedLocationIds);
+		if (missingSlots.length) {
+			const names = missingSlots.map(locationName).join(' et ');
+			formError = `Ajoutez au moins un créneau pour ${names}, ou décochez ce cabinet.`;
 			return;
 		}
 		const doubles = findDoubleBookedSlots(slots, selectedLocationIds);
@@ -368,8 +378,11 @@
 				</label>
 				{#if selectedLocationIds.length > 1}
 					<p class="full sched-hint">
-						Un créneau (jour + matin ou après-midi) ne peut pas être coché sur deux cabinets.
+						Chaque cabinet coché doit avoir au moins un créneau. Un même créneau ne peut pas
+						être coché sur deux cabinets.
 					</p>
+				{:else if selectedLocationIds.length === 1}
+					<p class="full sched-hint">Chaque cabinet coché doit avoir au moins un créneau.</p>
 				{/if}
 				{#each locations.filter((loc) => selectedLocationIds.includes(loc.id)) as loc}
 					<div class="full sched-block">

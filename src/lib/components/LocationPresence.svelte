@@ -103,16 +103,18 @@
 	.table {
 		width: 100%;
 		border-collapse: collapse;
+		table-layout: fixed;
 		min-width: 640px;
 		font-size: 0.85rem;
 	}
 
 	th,
 	td {
-		padding: 0.7rem 0.55rem;
+		padding: 0.7rem 0.4rem;
 		border-bottom: 1px solid var(--color-border);
 		text-align: left;
 		vertical-align: top;
+		word-break: break-word;
 	}
 
 	thead th {
@@ -122,8 +124,12 @@
 		text-align: center;
 	}
 
+	thead th:first-child,
 	tbody th {
-		width: 7.5rem;
+		width: 7rem;
+	}
+
+	tbody th {
 		color: var(--color-primary-dark);
 		background: var(--color-bg-alt);
 	}
