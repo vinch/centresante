@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '$lib/supabase/types';
 import type { Location } from '$lib/types/location';
-import type { PractitionerWithLocation } from '$lib/types/practitioner';
+import type { PractitionerSchedule, PractitionerWithLocation } from '$lib/types/practitioner';
 import { SEED_LOCATIONS, SEED_PRACTITIONERS } from '$lib/data/seed';
 import { PUBLIC_SUPABASE_URL } from '$env/static/public';
 
@@ -50,6 +50,20 @@ function locationsFromRow(row: {
 	return [];
 }
 
+function schedulesFromRow(row: {
+	practitioner_schedules?: Array<{
+		practitioner_id: string;
+		location_id: string;
+		day_of_week: number;
+		period: string;
+	}> | null;
+}): PractitionerSchedule[] {
+	if (!Array.isArray(row.practitioner_schedules)) return [];
+	return row.practitioner_schedules.filter(
+		(s): s is PractitionerSchedule => s.period === 'morning' || s.period === 'afternoon'
+	);
+}
+
 export async function getPractitioners(
 	supabase: SupabaseClient<Database>,
 	opts?: { locationId?: string; publishedOnly?: boolean }
@@ -64,7 +78,7 @@ export async function getPractitioners(
 
 	let query = supabase
 		.from('practitioners')
-		.select('*, practitioner_locations(locations(*))')
+		.select('*, practitioner_locations(locations(*)), practitioner_schedules(*)')
 		.order('display_order');
 
 	if (opts?.publishedOnly !== false) {
@@ -76,7 +90,8 @@ export async function getPractitioners(
 
 	let list = (data || []).map((row) => ({
 		...row,
-		locations: locationsFromRow(row)
+		locations: locationsFromRow(row),
+		schedules: schedulesFromRow(row)
 	})) as PractitionerWithLocation[];
 
 	if (opts?.locationId) {

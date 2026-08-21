@@ -1,12 +1,14 @@
 <script lang="ts">
 	import type { PractitionerWithLocation } from '$lib/types/practitioner';
 	import { photoUrl } from '$lib/data/content';
+	import ScheduleGrid from './ScheduleGrid.svelte';
 
 	interface Props {
 		practitioner: PractitionerWithLocation;
+		locationId?: string;
 	}
 
-	let { practitioner }: Props = $props();
+	let { practitioner, locationId }: Props = $props();
 
 	const photo = $derived(photoUrl(practitioner.photo_path));
 	const cabinetSlug = $derived(
@@ -33,7 +35,7 @@
 	<div class="body">
 		<h3>{practitioner.first_name} {practitioner.last_name}</h3>
 		<p class="title">{practitioner.title}</p>
-		{#if locationLabel}
+		{#if locationLabel && !locationId}
 			<p class="loc">{locationLabel}</p>
 		{/if}
 		{#if practitioner.specialties?.length}
@@ -43,6 +45,11 @@
 				{/each}
 			</ul>
 		{/if}
+		<ScheduleGrid
+			schedules={practitioner.schedules ?? []}
+			locations={practitioner.locations}
+			{locationId}
+		/>
 		<div class="contacts">
 			{#if practitioner.phone}
 				<a href="tel:{practitioner.phone}">{practitioner.phone}</a>

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import MapEmbed from '$lib/components/MapEmbed.svelte';
 	import PractitionerCard from '$lib/components/PractitionerCard.svelte';
+	import LocationPresence from '$lib/components/LocationPresence.svelte';
 
 	let { data } = $props();
 	const loc = $derived(data.location);
@@ -56,10 +57,11 @@
 {#if data.practitioners.length}
 	<section class="section team">
 		<div class="container">
+			<LocationPresence practitioners={data.practitioners} locationId={loc.id} />
 			<h2 class="section-title">Praticiens sur place</h2>
 			<div class="grid">
 				{#each data.practitioners as practitioner}
-					<PractitionerCard {practitioner} />
+					<PractitionerCard {practitioner} locationId={loc.id} />
 				{/each}
 			</div>
 		</div>

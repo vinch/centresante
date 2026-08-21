@@ -1,9 +1,15 @@
 <script lang="ts">
 	import { createClient } from '$lib/supabase/client';
 	import { onMount } from 'svelte';
-	import type { PractitionerInsert, PractitionerWithLocation } from '$lib/types/practitioner';
+	import type {
+		PractitionerInsert,
+		PractitionerSchedule,
+		PractitionerWithLocation,
+		SchedulePeriod
+	} from '$lib/types/practitioner';
 	import type { Location } from '$lib/types/location';
 	import { photoUrl } from '$lib/data/content';
+	import { PERIODS, WEEKDAYS, slotKey, slotsFromSchedules, schedulesFromSlots, otherLocationForSlot, findDoubleBookedSlots, slotLabel } from '$lib/schedule';
 
 	let supabase = createClient();
 	let practitioners = $state<PractitionerWithLocation[]>([]);
@@ -31,6 +37,8 @@
 	let specialtiesText = $state('');
 	let published = $state(true);
 	let selectedLocationIds = $state<string[]>([]);
+	let slots = $state<Record<string, boolean>>({});
+	let formError = $state<string | null>(null);
 
 	onMount(() => loadData());
 
@@ -49,7 +57,7 @@
 				supabase.from('locations').select('*').order('display_order'),
 				supabase
 					.from('practitioners')
-					.select('*, practitioner_locations(locations(*))')
+					.select('*, practitioner_locations(locations(*)), practitioner_schedules(*)')
 					.order('display_order')
 			]);
 			if (locErr) throw locErr;
@@ -59,7 +67,10 @@
 				...row,
 				locations: (row.practitioner_locations || [])
 					.map((pl) => pl.locations)
-					.filter((l): l is Location => Boolean(l))
+					.filter((l): l is Location => Boolean(l)),
+				schedules: ((row.practitioner_schedules || []) as PractitionerSchedule[]).filter(
+					(s) => s.period === 'morning' || s.period === 'afternoon'
+				)
 			})) as PractitionerWithLocation[];
 		} catch (err: unknown) {
 			error = err instanceof Error ? err.message : 'Erreur de chargement';
@@ -85,6 +96,8 @@
 		specialtiesText = '';
 		published = true;
 		selectedLocationIds = locations.map((l) => l.id);
+		slots = {};
+		formError = null;
 		photoFile = null;
 		showModal = true;
 	}
@@ -106,8 +119,28 @@
 		specialtiesText = (p.specialties || []).join(', ');
 		published = p.published;
 		selectedLocationIds = p.locations.map((l) => l.id);
+		slots = slotsFromSchedules(p.schedules ?? []);
+		formError = null;
 		photoFile = null;
 		showModal = true;
+	}
+
+	function locationName(id: string): string {
+		return locations.find((l) => l.id === id)?.name ?? 'un autre cabinet';
+	}
+
+	function toggleSlot(locationId: string, day: number, period: SchedulePeriod) {
+		const key = slotKey(locationId, day, period);
+		const turningOn = !slots[key];
+		if (turningOn) {
+			const otherId = otherLocationForSlot(slots, selectedLocationIds, day, period, locationId);
+			if (otherId) {
+				formError = `Impossible d’être à deux endroits : déjà présent à ${locationName(otherId)} ${slotLabel(day, period)}.`;
+				return;
+			}
+		}
+		formError = null;
+		slots = { ...slots, [key]: turningOn };
 	}
 
 	async function uploadPhoto(file: File): Promise<string | null> {
@@ -122,11 +155,20 @@
 
 	async function save() {
 		if (!formData.first_name || !formData.last_name || !formData.title) {
-			error = 'Prénom, nom et fonction sont obligatoires';
+			formError = 'Prénom, nom et fonction sont obligatoires';
+			error = formError;
+			return;
+		}
+		const doubles = findDoubleBookedSlots(slots, selectedLocationIds);
+		if (doubles.length) {
+			const first = doubles[0];
+			const names = first.locationIds.map(locationName).join(' et ');
+			formError = `Impossible d’être à deux endroits : ${slotLabel(first.day, first.period)} est coché à ${names}.`;
 			return;
 		}
 		saving = true;
 		error = null;
+		formError = null;
 		try {
 			let photo_path = formData.photo_path;
 			if (photoFile) {
@@ -178,11 +220,24 @@
 					);
 					if (insErr) throw insErr;
 				}
+				const scheduleRows = schedulesFromSlots(practitionerId, selectedLocationIds, slots);
+				if (scheduleRows.length) {
+					const { error: schedErr } = await supabase.from('practitioner_schedules').insert(scheduleRows);
+					if (schedErr) {
+						if (schedErr.code === '23505') {
+							throw new Error(
+								'Impossible d’être à deux endroits en même temps. Vérifiez les créneaux entre les cabinets.'
+							);
+						}
+						throw schedErr;
+					}
+				}
 			}
 			showModal = false;
 			await loadData();
 		} catch (err: unknown) {
-			error = err instanceof Error ? err.message : 'Erreur lors de la sauvegarde';
+			formError = err instanceof Error ? err.message : 'Erreur lors de la sauvegarde';
+			error = formError;
 		} finally {
 			saving = false;
 		}
@@ -304,6 +359,35 @@
 						{/each}
 					</div>
 				</label>
+				{#if selectedLocationIds.length > 1}
+					<p class="full sched-hint">
+						Un créneau (jour + matin ou après-midi) ne peut pas être coché sur deux cabinets.
+					</p>
+				{/if}
+				{#each locations.filter((loc) => selectedLocationIds.includes(loc.id)) as loc}
+					<div class="full sched-block">
+						<p class="sched-title">Horaires — {loc.name}</p>
+						<div class="sched" role="group" aria-label="Horaires {loc.name}">
+							<span></span>
+							{#each WEEKDAYS as day}
+								<span class="sched-day">{day.short}</span>
+							{/each}
+							{#each PERIODS as period}
+								<span class="sched-period">{period.label}</span>
+								{#each WEEKDAYS as day}
+									<label class="sched-cell">
+										<span class="sr-only">{day.full} {period.label}</span>
+										<input
+											type="checkbox"
+											checked={Boolean(slots[slotKey(loc.id, day.value, period.value)])}
+											onchange={() => toggleSlot(loc.id, day.value, period.value)}
+										/>
+									</label>
+								{/each}
+							{/each}
+						</div>
+					</div>
+				{/each}
 				<label
 					>Ordre<input type="number" bind:value={formData.display_order} /></label
 				>
@@ -324,6 +408,9 @@
 					><input type="checkbox" bind:checked={published} /> Publié</label
 				>
 			</div>
+			{#if formError}
+				<p class="error form-error">{formError}</p>
+			{/if}
 			<div class="modal-actions">
 				<button class="ghost" onclick={() => (showModal = false)}>Annuler</button>
 				<button class="btn" disabled={saving} onclick={save}
@@ -418,7 +505,7 @@
 		background: #fff;
 		border-radius: 8px;
 		padding: 1.5rem;
-		width: min(100%, 560px);
+		width: min(100%, 640px);
 		max-height: 90vh;
 		overflow: auto;
 	}
@@ -456,6 +543,60 @@
 		border: 1px solid #d5e0e7;
 		border-radius: 4px;
 		font-weight: 400;
+	}
+	.sched-block {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+	}
+	.sched-title {
+		margin: 0;
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: #0f4f6e;
+	}
+	.sched-hint {
+		margin: 0;
+		font-size: 0.75rem;
+		font-weight: 400;
+		color: #5a6b76;
+	}
+	.form-error {
+		margin: 1rem 0 0;
+	}
+	.sched {
+		display: grid;
+		grid-template-columns: 6.5rem repeat(7, 1fr);
+		gap: 0.2rem;
+		align-items: center;
+		font-weight: 400;
+		font-size: 0.75rem;
+		text-align: center;
+		background: #f7f9fb;
+		padding: 0.65rem;
+		border-radius: 4px;
+	}
+	.sched-day,
+	.sched-period {
+		color: #0f4f6e;
+		font-weight: 600;
+	}
+	.sched-period {
+		text-align: left;
+	}
+	.grid .sched-cell {
+		display: grid;
+		place-items: center;
+		margin: 0;
+		font-weight: 400;
+		flex-direction: unset;
+		gap: 0;
+	}
+	.grid .sched-cell input {
+		margin: 0;
+		width: 1rem;
+		height: 1rem;
+		padding: 0;
 	}
 	.modal-actions {
 		display: flex;

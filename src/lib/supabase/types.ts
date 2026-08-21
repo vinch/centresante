@@ -204,6 +204,49 @@ export type Database = {
           },
         ]
       }
+      practitioner_schedules: {
+        Row: {
+          practitioner_id: string
+          location_id: string
+          day_of_week: number
+          period: string
+        }
+        Insert: {
+          practitioner_id: string
+          location_id: string
+          day_of_week: number
+          period: string
+        }
+        Update: {
+          practitioner_id?: string
+          location_id?: string
+          day_of_week?: number
+          period?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "practitioner_schedules_practitioner_id_fkey"
+            columns: ["practitioner_id"]
+            isOneToOne: false
+            referencedRelation: "practitioners"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "practitioner_schedules_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "practitioner_schedules_practitioner_id_location_id_fkey"
+            columns: ["practitioner_id", "location_id"]
+            isOneToOne: false
+            referencedRelation: "practitioner_locations"
+            referencedColumns: ["practitioner_id", "location_id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
