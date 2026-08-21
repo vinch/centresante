@@ -57,7 +57,9 @@
 				supabase.from('locations').select('*').order('display_order'),
 				supabase
 					.from('practitioners')
-					.select('*, practitioner_locations(locations(*)), practitioner_schedules(*)')
+					.select(
+						'*, practitioner_locations!practitioner_locations_practitioner_id_fkey(locations!practitioner_locations_location_id_fkey(*)), practitioner_schedules!practitioner_schedules_practitioner_id_fkey(*)'
+					)
 					.order('display_order')
 			]);
 			if (locErr) throw locErr;
@@ -73,7 +75,12 @@
 				)
 			})) as PractitionerWithLocation[];
 		} catch (err: unknown) {
-			error = err instanceof Error ? err.message : 'Erreur de chargement';
+			error =
+				err instanceof Error
+					? err.message
+					: err && typeof err === 'object' && 'message' in err && typeof err.message === 'string'
+						? err.message
+						: 'Erreur de chargement';
 		} finally {
 			loading = false;
 		}

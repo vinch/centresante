@@ -78,7 +78,9 @@ export async function getPractitioners(
 
 	let query = supabase
 		.from('practitioners')
-		.select('*, practitioner_locations(locations(*)), practitioner_schedules(*)')
+		.select(
+			'*, practitioner_locations!practitioner_locations_practitioner_id_fkey(locations!practitioner_locations_location_id_fkey(*)), practitioner_schedules!practitioner_schedules_practitioner_id_fkey(*)'
+		)
 		.order('display_order');
 
 	if (opts?.publishedOnly !== false) {
