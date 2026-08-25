@@ -72,10 +72,12 @@
 			{#each [1, 2, 3, 4] as n, i}
 				<div class="gallery-item" style="animation-delay: {0.1 + i * 0.08}s">
 					<img
-						src="/gallery/{n}.svg"
+						src="/gallery/{n}.jpg"
 						alt="Ambiance cabinet Centre Santé — photo {n}"
 						class="gallery-img"
 						loading="lazy"
+						width="1600"
+						height="900"
 					/>
 				</div>
 			{/each}
@@ -243,7 +245,7 @@
 
 	.gallery {
 		display: grid;
-		grid-template-columns: repeat(4, 1fr);
+		grid-template-columns: repeat(2, 1fr);
 		gap: 0.85rem;
 	}
 
@@ -253,7 +255,7 @@
 
 	.gallery-img {
 		width: 100%;
-		aspect-ratio: 4 / 5;
+		aspect-ratio: 16 / 9;
 		object-fit: cover;
 		background: var(--color-bg-alt);
 	}
@@ -308,8 +310,7 @@
 			width: 100%;
 		}
 
-		.loc-grid,
-		.gallery {
+		.loc-grid {
 			grid-template-columns: 1fr 1fr;
 		}
 	}
