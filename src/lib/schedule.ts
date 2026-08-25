@@ -158,6 +158,39 @@ export function formatScheduleText(schedules: PractitionerSchedule[]): string {
 	return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
 }
 
+export type ScheduleDayRow = {
+	day: number;
+	dayLabel: string;
+	periodLabel: string;
+};
+
+/** Group slots by weekday with labels like "matin", "après-midi", "matin et après-midi". */
+export function scheduleRowsByDay(schedules: PractitionerSchedule[]): ScheduleDayRow[] {
+	const byDay = new Map<number, Set<SchedulePeriod>>();
+	for (const s of schedules) {
+		const set = byDay.get(s.day_of_week) ?? new Set();
+		set.add(s.period);
+		byDay.set(s.day_of_week, set);
+	}
+	return [...byDay.entries()]
+		.sort((a, b) => a[0] - b[0])
+		.map(([day, periods]) => {
+			const weekday = WEEKDAYS.find((d) => d.value === day);
+			const hasMorning = periods.has('morning');
+			const hasAfternoon = periods.has('afternoon');
+			let periodLabel = '';
+			if (hasMorning && hasAfternoon) periodLabel = 'matin et après-midi';
+			else if (hasMorning) periodLabel = 'matin';
+			else if (hasAfternoon) periodLabel = 'après-midi';
+			return {
+				day,
+				dayLabel: weekday?.full ?? '',
+				periodLabel
+			};
+		})
+		.filter((row) => row.periodLabel);
+}
+
 export function practitionersAt(
 	practitioners: PractitionerWithLocation[],
 	locationId: string,
