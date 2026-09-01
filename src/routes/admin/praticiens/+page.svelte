@@ -43,6 +43,10 @@
 	let slots = $state<Record<string, boolean>>({});
 	let formError = $state<string | null>(null);
 
+	let bookingByUrl = $state(false);
+	let bookingByEmail = $state(false);
+	let bookingByPhone = $state(false);
+
 	onMount(() => loadData());
 
 	$effect(() => {
@@ -110,6 +114,9 @@
 		slots = {};
 		formError = null;
 		photoFile = null;
+		bookingByUrl = false;
+		bookingByEmail = false;
+		bookingByPhone = false;
 		showModal = true;
 	}
 
@@ -134,11 +141,23 @@
 		slots = slotsFromSchedules(p.schedules ?? []);
 		formError = null;
 		photoFile = null;
+		bookingByUrl = p.booking_by_url;
+		bookingByEmail = p.booking_by_email;
+		bookingByPhone = p.booking_by_phone;
 		showModal = true;
 	}
 
 	function locationName(id: string): string {
 		return locations.find((l) => l.id === id)?.name ?? 'un autre cabinet';
+	}
+
+	function syncBookingDefaults() {
+		if (formData.booking_url?.trim()) bookingByUrl = true;
+		if (formData.email?.trim()) bookingByEmail = true;
+		if (formData.phone?.trim()) bookingByPhone = true;
+		if (!formData.booking_url?.trim()) bookingByUrl = false;
+		if (!formData.email?.trim()) bookingByEmail = false;
+		if (!formData.phone?.trim()) bookingByPhone = false;
 	}
 
 	function toggleSlot(locationId: string, day: number, period: SchedulePeriod) {
@@ -225,6 +244,9 @@
 				phone: normalizePhone(formData.phone),
 				email: formData.email || null,
 				booking_url: formData.booking_url?.trim() || null,
+				booking_by_url: bookingByUrl && Boolean(formData.booking_url?.trim()),
+				booking_by_email: bookingByEmail && Boolean(formData.email?.trim()),
+				booking_by_phone: bookingByPhone && Boolean(formData.phone?.trim()),
 				photo_path,
 				bio: formData.bio || null,
 				display_order: Number(formData.display_order) || 0,
@@ -376,18 +398,57 @@
 					>Spécialités (séparées par des virgules)<input bind:value={specialtiesText} /></label
 				>
 				<label
-					>Téléphone<input bind:value={formData.phone as string} type="tel" /></label
+					>Téléphone<input
+						bind:value={formData.phone as string}
+						type="tel"
+						oninput={syncBookingDefaults}
+					/></label
 				>
 				<label
-					>E-mail<input bind:value={formData.email as string} type="email" /></label
+					>E-mail<input
+						bind:value={formData.email as string}
+						type="email"
+						oninput={syncBookingDefaults}
+					/></label
 				>
 				<label class="full"
 					>URL prise de RDV (Doctolib, Doctoranytime…)<input
 						bind:value={formData.booking_url as string}
 						type="url"
 						placeholder="https://"
+						oninput={syncBookingDefaults}
 					/></label
 				>
+				<div class="full booking-methods">
+					<p class="booking-title">Prise de rendez-vous</p>
+					<p class="booking-hint">
+						Choisissez par quels moyens les patients peuvent prendre rendez-vous.
+					</p>
+					<label class="check">
+						<input
+							type="checkbox"
+							bind:checked={bookingByUrl}
+							disabled={!formData.booking_url?.trim()}
+						/>
+						En ligne
+					</label>
+					<label class="check">
+						<input
+							type="checkbox"
+							bind:checked={bookingByEmail}
+							disabled={!formData.email?.trim()}
+						/>
+						Par e-mail
+					</label>
+					<label class="check">
+						<input
+							type="checkbox"
+							bind:checked={bookingByPhone}
+							disabled={!formData.phone?.trim()}
+						/>
+						Par téléphone
+					</label>
+				</div>
 				<label class="full">
 					Cabinets
 					<div class="cabs">
@@ -585,6 +646,27 @@
 		flex-direction: row;
 		align-items: center;
 		gap: 0.5rem;
+	}
+	.booking-methods {
+		display: flex;
+		flex-direction: column;
+		gap: 0.65rem;
+		padding: 0.85rem;
+		background: #f7f9fb;
+		border-radius: 4px;
+		border: 1px solid #d5e0e7;
+	}
+	.booking-title {
+		margin: 0;
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: #0f4f6e;
+	}
+	.booking-hint {
+		margin: 0;
+		font-size: 0.75rem;
+		font-weight: 400;
+		color: #5a6b76;
 	}
 	.grid input,
 	.grid select,

@@ -2,7 +2,7 @@
 	import type { PractitionerWithLocation } from '$lib/types/practitioner';
 	import { photoUrl } from '$lib/data/content';
 	import ScheduleGrid from './ScheduleGrid.svelte';
-	import PhoneLink from './PhoneLink.svelte';
+	import BookingButton from './BookingButton.svelte';
 
 	interface Props {
 		practitioner: PractitionerWithLocation;
@@ -45,25 +45,8 @@
 			locations={practitioner.locations}
 			{locationId}
 		/>
-		<div class="contacts">
-			{#if practitioner.phone}
-				<PhoneLink phone={practitioner.phone} />
-			{/if}
-			{#if practitioner.email}
-				<a href="mailto:{practitioner.email}">{practitioner.email}</a>
-			{/if}
-		</div>
 		<div class="actions">
-			{#if practitioner.booking_url}
-				<a
-					class="btn btn-secondary"
-					href={practitioner.booking_url}
-					target="_blank"
-					rel="noopener noreferrer"
-				>
-					Prendre rendez-vous
-				</a>
-			{/if}
+			<BookingButton {practitioner} />
 			<a class="btn btn-primary" href={profileHref}>Voir la fiche</a>
 		</div>
 	</div>
@@ -162,25 +145,9 @@
 		border-radius: 2px;
 	}
 
-	.contacts {
-		display: flex;
-		flex-direction: column;
-		gap: 0.2rem;
-		margin: 0.35rem 0 1rem;
-		font-size: 0.875rem;
-	}
-
-	.contacts a {
-		color: var(--color-text-muted);
-		text-decoration: none;
-	}
-
-	.contacts a:hover {
-		color: var(--color-primary);
-	}
-
 	.actions {
 		margin-top: auto;
+		padding-top: 1rem;
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;

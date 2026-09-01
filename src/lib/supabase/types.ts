@@ -118,6 +118,9 @@ export type Database = {
       practitioners: {
         Row: {
           bio: string | null
+          booking_by_email: boolean
+          booking_by_phone: boolean
+          booking_by_url: boolean
           booking_url: string | null
           created_at: string
           display_order: number
@@ -136,6 +139,9 @@ export type Database = {
         }
         Insert: {
           bio?: string | null
+          booking_by_email?: boolean
+          booking_by_phone?: boolean
+          booking_by_url?: boolean
           booking_url?: string | null
           created_at?: string
           display_order?: number
@@ -154,6 +160,9 @@ export type Database = {
         }
         Update: {
           bio?: string | null
+          booking_by_email?: boolean
+          booking_by_phone?: boolean
+          booking_by_url?: boolean
           booking_url?: string | null
           created_at?: string
           display_order?: number

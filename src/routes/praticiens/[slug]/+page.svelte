@@ -1,6 +1,6 @@
 <script lang="ts">
 	import ScheduleGrid from '$lib/components/ScheduleGrid.svelte';
-	import PhoneLink from '$lib/components/PhoneLink.svelte';
+	import BookingButton from '$lib/components/BookingButton.svelte';
 	import { photoUrl } from '$lib/data/content';
 
 	let { data } = $props();
@@ -8,17 +8,7 @@
 	const practitioner = $derived(data.practitioner);
 	const photo = $derived(photoUrl(practitioner.photo_path));
 	const fullName = $derived(`${practitioner.first_name} ${practitioner.last_name}`);
-	const cabinetSlug = $derived(
-		practitioner.locations.length === 1 ? practitioner.locations[0].slug : ''
-	);
-	const contactHref = $derived(
-		`/contact?praticien=${encodeURIComponent(fullName)}${
-			cabinetSlug ? `&cabinet=${cabinetSlug}` : ''
-		}`
-	);
 	const hasSchedules = $derived((practitioner.schedules ?? []).length > 0);
-	const hasContact = $derived(Boolean(practitioner.phone || practitioner.email));
-	const infoTwoCols = $derived(hasSchedules && hasContact);
 </script>
 
 <svelte:head>
@@ -49,17 +39,7 @@
 			</div>
 
 			<div class="actions">
-				{#if practitioner.booking_url}
-					<a
-						class="btn btn-primary"
-						href={practitioner.booking_url}
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						Prendre rendez-vous
-					</a>
-				{/if}
-				<a class="btn btn-secondary" href={contactHref}>Prendre contact</a>
+				<BookingButton {practitioner} variant="primary" />
 			</div>
 		</aside>
 
@@ -83,31 +63,13 @@
 				</div>
 			{/if}
 
-			{#if hasSchedules || hasContact}
-				<div class="info-grid" class:two-cols={infoTwoCols}>
-					{#if hasSchedules}
-						<div class="schedules">
-							<h2>Horaires</h2>
-							<ScheduleGrid
-								schedules={practitioner.schedules ?? []}
-								locations={practitioner.locations}
-							/>
-						</div>
-					{/if}
-
-					{#if hasContact}
-						<div class="contacts">
-							<h2>Contact</h2>
-							<div class="contact-lines">
-								{#if practitioner.phone}
-									<p><PhoneLink phone={practitioner.phone} /></p>
-								{/if}
-								{#if practitioner.email}
-									<p><a href="mailto:{practitioner.email}">{practitioner.email}</a></p>
-								{/if}
-							</div>
-						</div>
-					{/if}
+			{#if hasSchedules}
+				<div class="schedules">
+					<h2>Horaires</h2>
+					<ScheduleGrid
+						schedules={practitioner.schedules ?? []}
+						locations={practitioner.locations}
+					/>
 				</div>
 			{/if}
 		</div>
@@ -211,59 +173,20 @@
 		margin-bottom: 0;
 	}
 
-	.info-grid {
-		display: grid;
-		grid-template-columns: 1fr;
-		gap: 2rem;
-		margin-top: 0.5rem;
-	}
-
-	.info-grid.two-cols {
-		grid-template-columns: 1fr;
-		gap: 2.5rem 3rem;
-	}
-
-	@media (min-width: 960px) {
-		.info-grid.two-cols {
-			grid-template-columns: 1fr 1fr;
-		}
-	}
-
-	.schedules,
-	.contacts {
+	.schedules {
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
-		min-width: 0;
+		margin-top: 0.5rem;
 	}
 
-	.schedules h2,
-	.contacts h2 {
+	.schedules h2 {
 		font-size: 1.15rem;
 		margin: 0;
 	}
 
 	.schedules :global(.schedules) {
 		margin: 0;
-	}
-
-	.contacts p {
-		margin: 0;
-	}
-
-	.contact-lines {
-		display: flex;
-		flex-direction: column;
-		gap: 0.2rem;
-	}
-
-	.contact-lines a {
-		color: var(--color-text-muted);
-		text-decoration: none;
-	}
-
-	.contact-lines a:hover {
-		color: var(--color-primary);
 	}
 
 	.actions {
