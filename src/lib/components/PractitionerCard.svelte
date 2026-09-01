@@ -11,20 +11,13 @@
 	let { practitioner, locationId }: Props = $props();
 
 	const photo = $derived(photoUrl(practitioner.photo_path));
-	const cabinetSlug = $derived(
-		practitioner.locations.length === 1 ? practitioner.locations[0].slug : ''
-	);
-	const contactHref = $derived(
-		`/contact?praticien=${encodeURIComponent(practitioner.first_name + ' ' + practitioner.last_name)}${
-			cabinetSlug ? `&cabinet=${cabinetSlug}` : ''
-		}`
-	);
+	const profileHref = $derived(`/praticiens/${practitioner.slug}`);
 	const hasSchedules = $derived((practitioner.schedules ?? []).length > 0);
 	const locationLabel = $derived(practitioner.locations.map((l) => l.name).join(' · '));
 </script>
 
 <article class="card">
-	<div class="photo-wrap">
+	<a class="photo-wrap" href={profileHref} aria-label="Voir la fiche de {practitioner.first_name} {practitioner.last_name}">
 		{#if photo}
 			<img src={photo} alt="{practitioner.first_name} {practitioner.last_name}" class="photo" />
 		{:else}
@@ -32,9 +25,9 @@
 				<span>{practitioner.first_name[0]}{practitioner.last_name[0]}</span>
 			</div>
 		{/if}
-	</div>
+	</a>
 	<div class="body">
-		<h3>{practitioner.first_name} {practitioner.last_name}</h3>
+		<h3><a href={profileHref}>{practitioner.first_name} {practitioner.last_name}</a></h3>
 		<p class="title">{practitioner.title}</p>
 		{#if locationLabel && !locationId && !hasSchedules}
 			<p class="loc">{locationLabel}</p>
@@ -70,7 +63,7 @@
 					Prendre rendez-vous
 				</a>
 			{/if}
-			<a class="btn btn-primary" href={contactHref}>Prendre contact</a>
+			<a class="btn btn-primary" href={profileHref}>Voir la fiche</a>
 		</div>
 	</div>
 </article>
@@ -92,9 +85,11 @@
 	}
 
 	.photo-wrap {
+		display: block;
 		aspect-ratio: 4 / 5;
 		background: var(--color-bg-alt);
 		overflow: hidden;
+		text-decoration: none;
 	}
 
 	.photo {
@@ -125,6 +120,15 @@
 	h3 {
 		font-size: 1.25rem;
 		margin: 0;
+	}
+
+	h3 a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	h3 a:hover {
+		color: var(--color-primary);
 	}
 
 	.title {

@@ -129,6 +129,7 @@ export type Database = {
           phone: string | null
           photo_path: string | null
           published: boolean
+          slug: string
           specialties: string[]
           title: string
           updated_at: string
@@ -146,6 +147,7 @@ export type Database = {
           phone?: string | null
           photo_path?: string | null
           published?: boolean
+          slug?: string
           specialties?: string[]
           title: string
           updated_at?: string
@@ -163,6 +165,7 @@ export type Database = {
           phone?: string | null
           photo_path?: string | null
           published?: boolean
+          slug?: string
           specialties?: string[]
           title?: string
           updated_at?: string

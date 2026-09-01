@@ -9,6 +9,7 @@
 	} from '$lib/types/practitioner';
 	import type { Location } from '$lib/types/location';
 	import { photoUrl } from '$lib/data/content';
+	import { practitionerSlug } from '$lib/slugify';
 	import { PERIODS, WEEKDAYS, slotKey, slotsFromSchedules, schedulesFromSlots, otherLocationForSlot, findDoubleBookedSlots, locationIdsMissingSlots, slotLabel } from '$lib/schedule';
 
 	let supabase = createClient();
@@ -153,6 +154,18 @@
 		slots = { ...slots, [key]: turningOn };
 	}
 
+	async function uniqueSlug(base: string, excludeId?: string): Promise<string> {
+		let slug = base;
+		let suffix = 2;
+		while (true) {
+			let query = supabase.from('practitioners').select('id').eq('slug', slug);
+			if (excludeId) query = query.neq('id', excludeId);
+			const { data } = await query.maybeSingle();
+			if (!data) return slug;
+			slug = `${base}-${suffix++}`;
+		}
+	}
+
 	async function uploadPhoto(file: File): Promise<string | null> {
 		const ext = file.name.split('.').pop() || 'jpg';
 		const path = `${crypto.randomUUID()}.${ext}`;
@@ -194,10 +207,19 @@
 			if (photoFile) {
 				photo_path = await uploadPhoto(photoFile);
 			}
+			const baseSlug = practitionerSlug(
+				formData.first_name.trim(),
+				formData.last_name.trim()
+			);
+			const slug = editingId
+				? (practitioners.find((p) => p.id === editingId)?.slug ??
+					(await uniqueSlug(baseSlug, editingId)))
+				: await uniqueSlug(baseSlug);
 			const payload = {
 				first_name: formData.first_name.trim(),
 				last_name: formData.last_name.trim(),
 				title: formData.title.trim(),
+				slug,
 				specialties: specialtiesText
 					.split(',')
 					.map((s) => s.trim())

@@ -4,6 +4,7 @@ import type { Location } from '$lib/types/location';
 import type { PractitionerSchedule, PractitionerWithLocation } from '$lib/types/practitioner';
 import { SEED_LOCATIONS, SEED_PRACTITIONERS } from '$lib/data/seed';
 import { PUBLIC_SUPABASE_URL } from '$env/static/public';
+import { practitionerSlug } from '$lib/slugify';
 
 function isSupabaseConfigured(): boolean {
 	return Boolean(
@@ -100,6 +101,36 @@ export async function getPractitioners(
 		list = list.filter((p) => p.locations.some((l) => l.id === opts.locationId));
 	}
 	return list;
+}
+
+export async function getPractitionerBySlug(
+	supabase: SupabaseClient<Database>,
+	slug: string
+): Promise<PractitionerWithLocation | null> {
+	if (!isSupabaseConfigured()) {
+		return (
+			SEED_PRACTITIONERS.find(
+				(p) => p.slug === slug || practitionerSlug(p.first_name, p.last_name) === slug
+			) ?? null
+		);
+	}
+
+	const { data, error } = await supabase
+		.from('practitioners')
+		.select(
+			'*, practitioner_locations!practitioner_locations_practitioner_id_fkey(locations!practitioner_locations_location_id_fkey(*)), practitioner_schedules!practitioner_schedules_practitioner_id_fkey(*)'
+		)
+		.eq('slug', slug)
+		.eq('published', true)
+		.maybeSingle();
+
+	if (error || !data) return null;
+
+	return {
+		...data,
+		locations: locationsFromRow(data),
+		schedules: schedulesFromRow(data)
+	} as PractitionerWithLocation;
 }
 
 export function photoUrl(path: string | null): string | null {
