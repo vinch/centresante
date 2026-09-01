@@ -59,7 +59,19 @@
 				<a href="mailto:{practitioner.email}">{practitioner.email}</a>
 			{/if}
 		</div>
-		<a class="btn btn-primary" href={contactHref}>Prendre contact</a>
+		<div class="actions">
+			{#if practitioner.booking_url}
+				<a
+					class="btn btn-secondary"
+					href={practitioner.booking_url}
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					Prendre rendez-vous
+				</a>
+			{/if}
+			<a class="btn btn-primary" href={contactHref}>Prendre contact</a>
+		</div>
 	</div>
 </article>
 
@@ -162,8 +174,14 @@
 		color: var(--color-primary);
 	}
 
-	.btn {
+	.actions {
 		margin-top: auto;
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+
+	.actions .btn {
 		align-self: stretch;
 	}
 </style>

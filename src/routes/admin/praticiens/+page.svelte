@@ -28,6 +28,7 @@
 		specialties: [],
 		phone: '',
 		email: '',
+		booking_url: '',
 		photo_path: null,
 		bio: '',
 		display_order: 0,
@@ -95,6 +96,7 @@
 			specialties: [],
 			phone: '',
 			email: '',
+			booking_url: '',
 			photo_path: null,
 			bio: '',
 			display_order: practitioners.length,
@@ -118,6 +120,7 @@
 			specialties: p.specialties || [],
 			phone: p.phone || '',
 			email: p.email || '',
+			booking_url: p.booking_url || '',
 			photo_path: p.photo_path,
 			bio: p.bio || '',
 			display_order: p.display_order,
@@ -201,6 +204,7 @@
 					.filter(Boolean),
 				phone: formData.phone || null,
 				email: formData.email || null,
+				booking_url: formData.booking_url?.trim() || null,
 				photo_path,
 				bio: formData.bio || null,
 				display_order: Number(formData.display_order) || 0,
@@ -356,6 +360,13 @@
 				>
 				<label
 					>E-mail<input bind:value={formData.email as string} type="email" /></label
+				>
+				<label class="full"
+					>URL prise de RDV (Doctolib, Doctoranytime…)<input
+						bind:value={formData.booking_url as string}
+						type="url"
+						placeholder="https://"
+					/></label
 				>
 				<label class="full">
 					Cabinets
