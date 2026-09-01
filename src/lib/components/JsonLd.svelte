@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { phoneTelHref } from '$lib/phone';
 	interface Props {
 		locations: Array<{
 			name: string;
@@ -24,7 +25,7 @@
 				addressLocality: loc.city,
 				addressCountry: 'BE'
 			},
-			...(loc.phone ? { telephone: loc.phone } : {}),
+			...(loc.phone ? { telephone: phoneTelHref(loc.phone) } : {}),
 			...(loc.email ? { email: loc.email } : {}),
 			...(loc.maps_link ? { hasMap: loc.maps_link } : {})
 		}))

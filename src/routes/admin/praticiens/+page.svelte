@@ -10,6 +10,7 @@
 	import type { Location } from '$lib/types/location';
 	import { photoUrl } from '$lib/data/content';
 	import { practitionerSlug } from '$lib/slugify';
+	import { normalizePhone } from '$lib/phone';
 	import { PERIODS, WEEKDAYS, slotKey, slotsFromSchedules, schedulesFromSlots, otherLocationForSlot, findDoubleBookedSlots, locationIdsMissingSlots, slotLabel } from '$lib/schedule';
 
 	let supabase = createClient();
@@ -211,10 +212,7 @@
 				formData.first_name.trim(),
 				formData.last_name.trim()
 			);
-			const slug = editingId
-				? (practitioners.find((p) => p.id === editingId)?.slug ??
-					(await uniqueSlug(baseSlug, editingId)))
-				: await uniqueSlug(baseSlug);
+			const slug = await uniqueSlug(baseSlug, editingId ?? undefined);
 			const payload = {
 				first_name: formData.first_name.trim(),
 				last_name: formData.last_name.trim(),
@@ -224,7 +222,7 @@
 					.split(',')
 					.map((s) => s.trim())
 					.filter(Boolean),
-				phone: formData.phone || null,
+				phone: normalizePhone(formData.phone),
 				email: formData.email || null,
 				booking_url: formData.booking_url?.trim() || null,
 				photo_path,

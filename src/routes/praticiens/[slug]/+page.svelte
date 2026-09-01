@@ -1,5 +1,6 @@
 <script lang="ts">
 	import ScheduleGrid from '$lib/components/ScheduleGrid.svelte';
+	import PhoneLink from '$lib/components/PhoneLink.svelte';
 	import { photoUrl } from '$lib/data/content';
 
 	let { data } = $props();
@@ -15,6 +16,9 @@
 			cabinetSlug ? `&cabinet=${cabinetSlug}` : ''
 		}`
 	);
+	const hasSchedules = $derived((practitioner.schedules ?? []).length > 0);
+	const hasContact = $derived(Boolean(practitioner.phone || practitioner.email));
+	const infoTwoCols = $derived(hasSchedules && hasContact);
 </script>
 
 <svelte:head>
@@ -33,15 +37,31 @@
 
 <section class="section profile">
 	<div class="container split">
-		<div class="photo-wrap">
-			{#if photo}
-				<img src={photo} alt={fullName} class="photo" />
-			{:else}
-				<div class="photo placeholder" aria-hidden="true">
-					<span>{practitioner.first_name[0]}{practitioner.last_name[0]}</span>
-				</div>
-			{/if}
-		</div>
+		<aside class="sidebar">
+			<div class="photo-wrap">
+				{#if photo}
+					<img src={photo} alt={fullName} class="photo" />
+				{:else}
+					<div class="photo placeholder" aria-hidden="true">
+						<span>{practitioner.first_name[0]}{practitioner.last_name[0]}</span>
+					</div>
+				{/if}
+			</div>
+
+			<div class="actions">
+				{#if practitioner.booking_url}
+					<a
+						class="btn btn-primary"
+						href={practitioner.booking_url}
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						Prendre rendez-vous
+					</a>
+				{/if}
+				<a class="btn btn-secondary" href={contactHref}>Prendre contact</a>
+			</div>
+		</aside>
 
 		<div class="content">
 			<h1>{fullName}</h1>
@@ -63,50 +83,33 @@
 				</div>
 			{/if}
 
-			{#if practitioner.locations.length}
-				<div class="locations">
-					<h2>Cabinets</h2>
-					<ul>
-						{#each practitioner.locations as loc}
-							<li>
-								<a href="/implantations/{loc.slug}">{loc.name}</a>
-								<span class="addr">{loc.address}, {loc.city}</span>
-							</li>
-						{/each}
-					</ul>
-				</div>
-			{/if}
-
-			<ScheduleGrid
-				schedules={practitioner.schedules ?? []}
-				locations={practitioner.locations}
-			/>
-
-			{#if practitioner.phone || practitioner.email}
-				<div class="contacts">
-					<h2>Contact</h2>
-					{#if practitioner.phone}
-						<p><a href="tel:{practitioner.phone}">{practitioner.phone}</a></p>
+			{#if hasSchedules || hasContact}
+				<div class="info-grid" class:two-cols={infoTwoCols}>
+					{#if hasSchedules}
+						<div class="schedules">
+							<h2>Horaires</h2>
+							<ScheduleGrid
+								schedules={practitioner.schedules ?? []}
+								locations={practitioner.locations}
+							/>
+						</div>
 					{/if}
-					{#if practitioner.email}
-						<p><a href="mailto:{practitioner.email}">{practitioner.email}</a></p>
+
+					{#if hasContact}
+						<div class="contacts">
+							<h2>Contact</h2>
+							<div class="contact-lines">
+								{#if practitioner.phone}
+									<p><PhoneLink phone={practitioner.phone} /></p>
+								{/if}
+								{#if practitioner.email}
+									<p><a href="mailto:{practitioner.email}">{practitioner.email}</a></p>
+								{/if}
+							</div>
+						</div>
 					{/if}
 				</div>
 			{/if}
-
-			<div class="actions">
-				{#if practitioner.booking_url}
-					<a
-						class="btn btn-primary"
-						href={practitioner.booking_url}
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						Prendre rendez-vous
-					</a>
-				{/if}
-				<a class="btn btn-secondary" href={contactHref}>Prendre contact</a>
-			</div>
 		</div>
 	</div>
 </section>
@@ -138,6 +141,12 @@
 		grid-template-columns: minmax(240px, 320px) 1fr;
 		gap: 3rem;
 		align-items: start;
+	}
+
+	.sidebar {
+		display: flex;
+		flex-direction: column;
+		gap: 1.25rem;
 	}
 
 	.photo-wrap {
@@ -202,46 +211,69 @@
 		margin-bottom: 0;
 	}
 
-	.locations,
-	.contacts {
-		margin-bottom: 1.75rem;
+	.info-grid {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 2rem;
+		margin-top: 0.5rem;
 	}
 
-	.locations h2,
+	.info-grid.two-cols {
+		grid-template-columns: 1fr;
+		gap: 2.5rem 3rem;
+	}
+
+	@media (min-width: 960px) {
+		.info-grid.two-cols {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+
+	.schedules,
+	.contacts {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		min-width: 0;
+	}
+
+	.schedules h2,
 	.contacts h2 {
 		font-size: 1.15rem;
-		margin-bottom: 0.65rem;
-	}
-
-	.locations ul {
-		list-style: none;
-		padding: 0;
 		margin: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
 	}
 
-	.locations li {
-		display: flex;
-		flex-direction: column;
-		gap: 0.15rem;
-	}
-
-	.addr {
-		color: var(--color-text-muted);
-		font-size: 0.875rem;
+	.schedules :global(.schedules) {
+		margin: 0;
 	}
 
 	.contacts p {
 		margin: 0;
 	}
 
+	.contact-lines {
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+	}
+
+	.contact-lines a {
+		color: var(--color-text-muted);
+		text-decoration: none;
+	}
+
+	.contact-lines a:hover {
+		color: var(--color-primary);
+	}
+
 	.actions {
 		display: flex;
-		flex-wrap: wrap;
+		flex-direction: column;
 		gap: 0.75rem;
-		margin-top: 2rem;
+	}
+
+	.actions .btn {
+		width: 100%;
 	}
 
 	@media (max-width: 800px) {
@@ -249,7 +281,7 @@
 			grid-template-columns: 1fr;
 		}
 
-		.photo-wrap {
+		.sidebar {
 			max-width: 320px;
 		}
 	}

@@ -2,6 +2,7 @@
 	import type { PractitionerWithLocation } from '$lib/types/practitioner';
 	import { photoUrl } from '$lib/data/content';
 	import ScheduleGrid from './ScheduleGrid.svelte';
+	import PhoneLink from './PhoneLink.svelte';
 
 	interface Props {
 		practitioner: PractitionerWithLocation;
@@ -46,7 +47,7 @@
 		/>
 		<div class="contacts">
 			{#if practitioner.phone}
-				<a href="tel:{practitioner.phone}">{practitioner.phone}</a>
+				<PhoneLink phone={practitioner.phone} />
 			{/if}
 			{#if practitioner.email}
 				<a href="mailto:{practitioner.email}">{practitioner.email}</a>

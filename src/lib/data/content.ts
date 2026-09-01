@@ -124,7 +124,14 @@ export async function getPractitionerBySlug(
 		.eq('published', true)
 		.maybeSingle();
 
-	if (error || !data) return null;
+	if (error || !data) {
+		const practitioners = await getPractitioners(supabase, { publishedOnly: true });
+		return (
+			practitioners.find(
+				(p) => p.slug === slug || practitionerSlug(p.first_name, p.last_name) === slug
+			) ?? null
+		);
+	}
 
 	return {
 		...data,

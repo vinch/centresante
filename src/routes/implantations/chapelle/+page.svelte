@@ -2,6 +2,7 @@
 	import MapEmbed from '$lib/components/MapEmbed.svelte';
 	import PractitionerCard from '$lib/components/PractitionerCard.svelte';
 	import LocationPresence from '$lib/components/LocationPresence.svelte';
+	import PhoneLink from '$lib/components/PhoneLink.svelte';
 
 	let { data } = $props();
 	const loc = $derived(data.location);
@@ -36,7 +37,7 @@
 				<p><strong>Horaires :</strong> {loc.opening_hours}</p>
 			{/if}
 			{#if loc.phone}
-				<p><strong>Téléphone :</strong> <a href="tel:{loc.phone}">{loc.phone}</a></p>
+				<p><strong>Téléphone :</strong> <PhoneLink phone={loc.phone} /></p>
 			{/if}
 			{#if loc.email}
 				<p><strong>E-mail :</strong> <a href="mailto:{loc.email}">{loc.email}</a></p>

@@ -2,6 +2,7 @@
 	import { createClient } from '$lib/supabase/client';
 	import { onMount } from 'svelte';
 	import type { Location, LocationUpdate } from '$lib/types/location';
+	import { normalizePhone } from '$lib/phone';
 
 	let supabase = createClient();
 	let locations = $state<Location[]>([]);
@@ -40,7 +41,11 @@
 	async function save(id: string) {
 		savingId = id;
 		error = null;
-		const payload = { ...drafts[id], updated_at: new Date().toISOString() };
+		const payload = {
+			...drafts[id],
+			phone: normalizePhone(drafts[id].phone as string),
+			updated_at: new Date().toISOString()
+		};
 		const { error: err } = await supabase.from('locations').update(payload).eq('id', id);
 		if (err) error = err.message;
 		else {
