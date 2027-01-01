@@ -42,7 +42,7 @@ Dans Auth → URL Configuration :
    ```
 
    Pour les retirer : `delete from public.admins where user_id = '<User UID>';`
-3. Laisser **Allow new users to sign up** désactivé dans Authentication (`enable_signup = false` dans `supabase/config.toml`).
+3. Vérifier que **Allow new users to sign up** est désactivé dans Authentication (`supabase/config.toml` ne règle pas le projet en ligne à lui seul).
 4. Ouvrir `/admin/login` et demander un magic link.
 
 ## Migrations
