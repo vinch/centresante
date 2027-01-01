@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { NOTHING_CHANGED } from '$lib/admin';
 	import { createClient } from '$lib/supabase/client';
 	import { onMount } from 'svelte';
 	import type {
@@ -256,8 +257,13 @@
 
 			let practitionerId = editingId;
 			if (editingId) {
-				const { error: uErr } = await supabase.from('practitioners').update(payload).eq('id', editingId);
+				const { data: updated, error: uErr } = await supabase
+					.from('practitioners')
+					.update(payload)
+					.eq('id', editingId)
+					.select('id');
 				if (uErr) throw uErr;
+				if (!updated.length) throw new Error(NOTHING_CHANGED);
 			} else {
 				const { data: inserted, error: iErr } = await supabase
 					.from('practitioners')
@@ -308,9 +314,13 @@
 
 	async function remove(id: string) {
 		if (!confirm('Supprimer ce praticien ?')) return;
-		const { error: dErr } = await supabase.from('practitioners').delete().eq('id', id);
-		if (dErr) {
-			error = dErr.message;
+		const { data: deleted, error: dErr } = await supabase
+			.from('practitioners')
+			.delete()
+			.eq('id', id)
+			.select('id');
+		if (dErr || !deleted.length) {
+			error = dErr?.message ?? NOTHING_CHANGED;
 			return;
 		}
 		await loadData();

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { NOTHING_CHANGED } from '$lib/admin';
 	import { createClient } from '$lib/supabase/client';
 	import { onMount } from 'svelte';
 	import type { Location, LocationUpdate } from '$lib/types/location';
@@ -46,8 +47,13 @@
 			phone: normalizePhone(drafts[id].phone as string),
 			updated_at: new Date().toISOString()
 		};
-		const { error: err } = await supabase.from('locations').update(payload).eq('id', id);
+		const { data: updated, error: err } = await supabase
+			.from('locations')
+			.update(payload)
+			.eq('id', id)
+			.select('id');
 		if (err) error = err.message;
+		else if (!updated.length) error = NOTHING_CHANGED;
 		else {
 			const { data } = await supabase.from('locations').select('*').order('display_order');
 			locations = data || [];
