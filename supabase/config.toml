@@ -12,5 +12,6 @@ major_version = 17
 
 [auth]
 enabled = true
+enable_signup = false
 site_url = "http://localhost:5173"
 additional_redirect_urls = ["https://www.centresante.be", "https://centresante.be"]
