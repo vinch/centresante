@@ -1,5 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
+import { CONTACT_LIMITS } from '$lib/contact';
 import { getLocations, isSupabaseConfigured } from '$lib/data/content';
 import { sendContactEmail } from '$lib/server/email';
 
@@ -23,7 +24,10 @@ export const actions: Actions = {
 		const last_name = String(form.get('last_name') || '').trim();
 		const phone = String(form.get('phone') || '').trim();
 		const email = String(form.get('email') || '').trim();
-		const message = String(form.get('message') || '').trim();
+		// Le navigateur envoie les retours à la ligne en CRLF, mais maxlength les compte pour un caractère.
+		const message = String(form.get('message') || '')
+			.replace(/\r\n/g, '\n')
+			.trim();
 		const location_id = String(form.get('location_id') || '').trim();
 		const company = String(form.get('company') || '').trim();
 		const form_started_at = Number(form.get('form_started_at') || 0);
@@ -42,6 +46,11 @@ export const actions: Actions = {
 
 		if (!first_name || !last_name || !email || !message || !location_id) {
 			return fail(400, { error: 'Merci de remplir tous les champs obligatoires.', values });
+		}
+
+		const fields = Object.keys(CONTACT_LIMITS) as (keyof typeof CONTACT_LIMITS)[];
+		if (fields.some((field) => values[field].length > CONTACT_LIMITS[field])) {
+			return fail(400, { error: 'Un des champs est trop long. Merci de le raccourcir.', values });
 		}
 
 		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {

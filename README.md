@@ -35,8 +35,15 @@ Dans Auth → URL Configuration :
 ## Admin
 
 1. Inviter un utilisateur dans Authentication → Users (seuls ces emails peuvent se connecter).
-2. Désactiver **Allow new users to sign up** dans Authentication → Providers → Email.
-3. Ouvrir `/admin/login` et demander un magic link.
+2. Copier son **User UID** et lui donner les droits d’administration dans SQL Editor (sans cette ligne, il peut se connecter mais n’accède à rien) :
+
+   ```sql
+   insert into public.admins (user_id) values ('<User UID>');
+   ```
+
+   Pour les retirer : `delete from public.admins where user_id = '<User UID>';`
+3. Laisser **Allow new users to sign up** désactivé dans Authentication (`enable_signup = false` dans `supabase/config.toml`).
+4. Ouvrir `/admin/login` et demander un magic link.
 
 ## Migrations
 

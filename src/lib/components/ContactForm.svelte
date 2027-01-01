@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Location } from '$lib/types/location';
 	import { enhance } from '$app/forms';
+	import { CONTACT_LIMITS } from '$lib/contact';
 
 	interface Props {
 		locations: Location[];
@@ -48,6 +49,7 @@
 				<input
 					id="first_name"
 					name="first_name"
+					maxlength={CONTACT_LIMITS.first_name}
 					required
 					value={form?.values?.first_name || ''}
 					autocomplete="given-name"
@@ -58,6 +60,7 @@
 				<input
 					id="last_name"
 					name="last_name"
+					maxlength={CONTACT_LIMITS.last_name}
 					required
 					value={form?.values?.last_name || ''}
 					autocomplete="family-name"
@@ -71,6 +74,7 @@
 				<input
 					id="phone"
 					name="phone"
+					maxlength={CONTACT_LIMITS.phone}
 					type="tel"
 					value={form?.values?.phone || ''}
 					autocomplete="tel"
@@ -81,6 +85,7 @@
 				<input
 					id="email"
 					name="email"
+					maxlength={CONTACT_LIMITS.email}
 					type="email"
 					required
 					value={form?.values?.email || ''}
@@ -112,6 +117,7 @@
 			<textarea
 				id="message"
 				name="message"
+				maxlength={CONTACT_LIMITS.message}
 				rows="5"
 				required
 				value={form?.values?.message || defaultMessage}
