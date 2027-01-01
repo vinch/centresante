@@ -4,7 +4,8 @@ import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ url, cookies }) => {
 	const code = url.searchParams.get('code');
-	const next = url.searchParams.get('next') || '/admin';
+	const requested = url.searchParams.get('next');
+	const next = requested?.startsWith('/admin') ? requested : '/admin';
 
 	if (code) {
 		const supabase = createClient(cookies);
