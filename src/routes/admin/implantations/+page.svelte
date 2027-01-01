@@ -10,6 +10,7 @@
 	let loading = $state(true);
 	let error = $state<string | null>(null);
 	let savingId = $state<string | null>(null);
+	let failedId = $state<string | null>(null);
 	let drafts = $state<Record<string, LocationUpdate>>({});
 
 	onMount(async () => {
@@ -41,6 +42,7 @@
 
 	async function save(id: string) {
 		savingId = id;
+		failedId = null;
 		error = null;
 		const payload = {
 			...drafts[id],
@@ -58,6 +60,7 @@
 			const { data } = await supabase.from('locations').select('*').order('display_order');
 			locations = data || [];
 		}
+		if (error) failedId = id;
 		savingId = null;
 	}
 </script>
@@ -66,7 +69,7 @@
 	<h1>Implantations</h1>
 	<p class="hint">Modifiez les informations affichées sur le site public.</p>
 
-	{#if error}
+	{#if error && !failedId}
 		<p class="error">{error}</p>
 	{/if}
 
@@ -112,6 +115,9 @@
 						>URL prise de RDV (futur)<input bind:value={drafts[loc.id].booking_url} /></label
 					>
 				</div>
+				{#if failedId === loc.id}
+					<p class="error" role="alert">{error}</p>
+				{/if}
 				<button class="btn" disabled={savingId === loc.id} onclick={() => save(loc.id)}>
 					{savingId === loc.id ? 'Enregistrement…' : 'Enregistrer'}
 				</button>
