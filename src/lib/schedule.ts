@@ -1,4 +1,4 @@
-import type { PractitionerSchedule, PractitionerWithLocation, SchedulePeriod } from '$lib/types/practitioner';
+import type { PractitionerSchedule, PractitionerWithLocation, SchedulePeriod } from '#lib/types/practitioner.ts';
 
 export const WEEKDAYS = [
 	{ value: 0, short: 'Lun', full: 'Lundi' },

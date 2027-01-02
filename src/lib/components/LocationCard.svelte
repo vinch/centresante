@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Location } from '$lib/types/location';
+	import type { Location } from '#lib/types/location.ts';
 
 	interface Props {
 		location: Location;

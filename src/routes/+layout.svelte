@@ -1,12 +1,12 @@
 <script lang="ts">
 	import '../app.css';
-	import Header from '$lib/components/Header.svelte';
-	import Footer from '$lib/components/Footer.svelte';
-	import { page } from '$app/stores';
+	import Header from '#lib/components/Header.svelte';
+	import Footer from '#lib/components/Footer.svelte';
+	import { page } from '$app/state';
 
 	let { children } = $props();
 
-	const isAdmin = $derived($page.url.pathname.startsWith('/admin'));
+	const isAdmin = $derived(page.url.pathname.startsWith('/admin'));
 </script>
 
 <svelte:head>
@@ -21,9 +21,9 @@
 	/>
 	<meta name="author" content="Centre Santé" />
 	<meta name="robots" content="index, follow" />
-	<link rel="canonical" href="https://www.centresante.be{$page.url.pathname}" />
+	<link rel="canonical" href="https://www.centresante.be{page.url.pathname}" />
 	<meta property="og:type" content="website" />
-	<meta property="og:url" content="https://www.centresante.be{$page.url.pathname}" />
+	<meta property="og:url" content="https://www.centresante.be{page.url.pathname}" />
 	<meta property="og:title" content="Centre Santé" />
 	<meta
 		property="og:description"

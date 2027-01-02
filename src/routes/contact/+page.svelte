@@ -1,6 +1,6 @@
 <script lang="ts">
-	import ContactForm from '$lib/components/ContactForm.svelte';
-	import MapEmbed from '$lib/components/MapEmbed.svelte';
+	import ContactForm from '#lib/components/ContactForm.svelte';
+	import MapEmbed from '#lib/components/MapEmbed.svelte';
 
 	let { data, form } = $props();
 </script>

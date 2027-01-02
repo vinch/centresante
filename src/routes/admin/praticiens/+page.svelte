@@ -1,18 +1,18 @@
 <script lang="ts">
-	import { NOTHING_CHANGED } from '$lib/admin';
-	import { createClient } from '$lib/supabase/client';
+	import { NOTHING_CHANGED } from '#lib/admin.ts';
+	import { createClient } from '#lib/supabase/client.ts';
 	import { onMount } from 'svelte';
 	import type {
 		PractitionerInsert,
 		PractitionerSchedule,
 		PractitionerWithLocation,
 		SchedulePeriod
-	} from '$lib/types/practitioner';
-	import type { Location } from '$lib/types/location';
-	import { photoUrl } from '$lib/data/content';
-	import { practitionerSlug } from '$lib/slugify';
-	import { normalizePhone } from '$lib/phone';
-	import { PERIODS, WEEKDAYS, slotKey, slotsFromSchedules, schedulesFromSlots, otherLocationForSlot, findDoubleBookedSlots, locationIdsMissingSlots, slotLabel } from '$lib/schedule';
+	} from '#lib/types/practitioner.ts';
+	import type { Location } from '#lib/types/location.ts';
+	import { photoUrl } from '#lib/data/content.ts';
+	import { practitionerSlug } from '#lib/slugify.ts';
+	import { normalizePhone } from '#lib/phone.ts';
+	import { PERIODS, WEEKDAYS, slotKey, slotsFromSchedules, schedulesFromSlots, otherLocationForSlot, findDoubleBookedSlots, locationIdsMissingSlots, slotLabel } from '#lib/schedule.ts';
 
 	let supabase = createClient();
 	let practitioners = $state<PractitionerWithLocation[]>([]);

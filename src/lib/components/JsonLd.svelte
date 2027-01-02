@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { phoneTelHref } from '$lib/phone';
+	import { phoneTelHref } from '#lib/phone.ts';
 	interface Props {
 		locations: Array<{
 			name: string;

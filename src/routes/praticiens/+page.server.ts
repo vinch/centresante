@@ -1,4 +1,4 @@
-import { getLocations, getPractitioners } from '$lib/data/content';
+import { getLocations, getPractitioners } from '#lib/data/content.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url }) => {

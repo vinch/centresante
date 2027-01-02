@@ -1,10 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Database } from '$lib/supabase/types';
-import type { Location } from '$lib/types/location';
-import type { PractitionerSchedule, PractitionerWithLocation } from '$lib/types/practitioner';
-import { SEED_LOCATIONS, SEED_PRACTITIONERS } from '$lib/data/seed';
-import { PUBLIC_SUPABASE_URL } from '$env/static/public';
-import { practitionerSlug } from '$lib/slugify';
+import type { Database } from '#lib/supabase/types.ts';
+import type { Location } from '#lib/types/location.ts';
+import type { PractitionerSchedule, PractitionerWithLocation } from '#lib/types/practitioner.ts';
+import { SEED_LOCATIONS, SEED_PRACTITIONERS } from '#lib/data/seed.ts';
+import { PUBLIC_SUPABASE_URL } from '$app/env/public';
+import { practitionerSlug } from '#lib/slugify.ts';
 
 function isSupabaseConfigured(): boolean {
 	return Boolean(

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { PractitionerWithLocation } from '$lib/types/practitioner';
-	import { WEEKDAYS, PERIODS, practitionersAt, hasAnySchedule } from '$lib/schedule';
+	import type { PractitionerWithLocation } from '#lib/types/practitioner.ts';
+	import { WEEKDAYS, PERIODS, practitionersAt, hasAnySchedule } from '#lib/schedule.ts';
 
 	interface Props {
 		practitioners: PractitionerWithLocation[];
@@ -38,7 +38,7 @@
 						<tr>
 							<th scope="row">{period.label}</th>
 							{#each WEEKDAYS as day}
-								{@const people = names(day.value, period.value)}
+								{const people = $derived(names(day.value, period.value))}
 								<td>
 									{#if people.length}
 										<ul>
@@ -59,8 +59,8 @@
 
 		<div class="list">
 			{#each WEEKDAYS as day}
-				{@const morning = names(day.value, 'morning')}
-				{@const afternoon = names(day.value, 'afternoon')}
+				{const morning = $derived(names(day.value, 'morning'))}
+				{const afternoon = $derived(names(day.value, 'afternoon'))}
 				{#if morning.length || afternoon.length}
 					<div class="day">
 						<h3>{day.full}</h3>

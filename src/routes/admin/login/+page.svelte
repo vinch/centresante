@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { page } from '$app/stores';
-	import { createClient } from '$lib/supabase/client';
+	import { page } from '$app/state';
+	import { createClient } from '#lib/supabase/client.ts';
 
 	let email = $state('');
 	let loading = $state(false);
 	let message = $state<{ type: 'success' | 'error'; text: string } | null>(
-		$page.url.searchParams.has('refused')
+		page.url.searchParams.has('refused')
 			? { type: 'error', text: 'Ce compte n’a pas accès à l’administration.' }
 			: null
 	);

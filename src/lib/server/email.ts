@@ -1,4 +1,4 @@
-import { env } from '$env/dynamic/private';
+import { CONTACT_FROM_EMAIL, CONTACT_TO_EMAIL, RESEND_API_KEY } from '$app/env/private';
 import { Resend } from 'resend';
 
 export type ContactPayload = {
@@ -14,16 +14,15 @@ export type ContactPayload = {
 export async function sendContactEmail(
 	payload: ContactPayload
 ): Promise<{ ok: boolean; error?: string }> {
-	const apiKey = env.RESEND_API_KEY;
-	const from = env.CONTACT_FROM_EMAIL || 'noreply@centresante.be';
-	const fallbackTo = env.CONTACT_TO_EMAIL || from;
+	const from = CONTACT_FROM_EMAIL || 'noreply@centresante.be';
+	const fallbackTo = CONTACT_TO_EMAIL || from;
 
-	if (!apiKey || apiKey.startsWith('re_xxxxx')) {
+	if (!RESEND_API_KEY || RESEND_API_KEY.startsWith('re_xxxxx')) {
 		console.info('[contact] Resend non configuré — message loggé:', payload);
 		return { ok: true };
 	}
 
-	const resend = new Resend(apiKey);
+	const resend = new Resend(RESEND_API_KEY);
 	const to = payload.locationEmail || fallbackTo;
 
 	const { error } = await resend.emails.send({

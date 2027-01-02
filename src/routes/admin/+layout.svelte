@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { page } from '$app/stores';
-	import { createClient } from '$lib/supabase/client';
+	import { page } from '$app/state';
+	import { createClient } from '#lib/supabase/client.ts';
 	import { onMount } from 'svelte';
 
 	let { data, children } = $props();
@@ -23,23 +23,25 @@
 	}
 </script>
 
-{#if activeSession || $page.url.pathname === '/admin/login'}
+{#if activeSession || page.url.pathname === '/admin/login'}
 	<div class="admin-layout">
-		{#if activeSession && $page.url.pathname !== '/admin/login'}
+		{#if activeSession && page.url.pathname !== '/admin/login'}
 			<nav class="admin-nav">
 				<div class="admin-nav-container">
 					<a href="/" class="admin-logo">Centre Santé</a>
 					<div class="admin-nav-links desktop-nav">
 						<a
 							href="/admin/praticiens"
-							class:active={$page.url.pathname.startsWith('/admin/praticiens') ||
-								$page.url.pathname === '/admin'}
+							class={{
+								active:
+									page.url.pathname.startsWith('/admin/praticiens') || page.url.pathname === '/admin'
+							}}
 						>
 							Praticiens
 						</a>
 						<a
 							href="/admin/implantations"
-							class:active={$page.url.pathname.startsWith('/admin/implantations')}
+							class={{ active: page.url.pathname.startsWith('/admin/implantations') }}
 						>
 							Implantations
 						</a>
@@ -64,7 +66,7 @@
 				{/if}
 			</nav>
 		{/if}
-		<main class="admin-main" class:has-padding={activeSession && $page.url.pathname !== '/admin/login'}>
+		<main class={['admin-main', { 'has-padding': activeSession && page.url.pathname !== '/admin/login' }]}>
 			{@render children()}
 		</main>
 	</div>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { formatPhoneDisplay, phoneTelHref } from '$lib/phone';
+	import { formatPhoneDisplay, phoneTelHref } from '#lib/phone.ts';
 
 	interface Props {
 		phone: string;

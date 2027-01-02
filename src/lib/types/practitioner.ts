@@ -1,4 +1,4 @@
-import type { Database } from '$lib/supabase/types';
+import type { Database } from '#lib/supabase/types.ts';
 import type { Location } from './location';
 
 export type Practitioner = Database['public']['Tables']['practitioners']['Row'];

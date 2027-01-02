@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { page } from '$app/stores';
-	import Logo from '$lib/components/Logo.svelte';
+	import { page } from '$app/state';
+	import Logo from '#lib/components/Logo.svelte';
 
 	interface Props {
 		variant?: 'full' | 'simple';
@@ -19,8 +19,8 @@
 	];
 
 	function isActive(href: string) {
-		if (href === '/') return $page.url.pathname === '/';
-		return $page.url.pathname.startsWith(href);
+		if (href === '/') return page.url.pathname === '/';
+		return page.url.pathname.startsWith(href);
 	}
 
 	$effect(() => {
@@ -33,7 +33,7 @@
 	});
 </script>
 
-<header class="header" class:scrolled={isScrolled} class:simple={variant === 'simple'}>
+<header class={['header', { scrolled: isScrolled, simple: variant === 'simple' }]}>
 	<div class="header-inner container">
 		<a href="/" class="brand" aria-label="Centre Santé — Accueil">
 			<Logo compact={isScrolled} />
@@ -42,7 +42,7 @@
 		{#if variant === 'full'}
 			<nav class="nav desktop" aria-label="Navigation principale">
 				{#each links as link}
-					<a href={link.href} class="nav-link" class:active={isActive(link.href)}>{link.label}</a>
+					<a href={link.href} class={['nav-link', { active: isActive(link.href) }]}>{link.label}</a>
 				{/each}
 			</nav>
 			<button
@@ -64,8 +64,7 @@
 			{#each links as link}
 				<a
 					href={link.href}
-					class="mobile-link"
-					class:active={isActive(link.href)}
+					class={['mobile-link', { active: isActive(link.href) }]}
 					onclick={() => (mobileMenuOpen = false)}
 				>
 					{link.label}

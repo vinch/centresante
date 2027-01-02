@@ -6,7 +6,7 @@
 	let { compact = false }: Props = $props();
 </script>
 
-<span class="logo" class:compact>
+<span class={['logo', { compact }]}>
 	<img src="/logo1.png" alt="" class="mark" />
 	<span class="wordmark">Centre Santé</span>
 	<img src="/logo2.png" alt="" class="mark" />
