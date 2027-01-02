@@ -9,7 +9,7 @@ export function photoAttributes(
 	const url = photoUrl(path);
 	if (!url) return null;
 	// Vercel ne réduit que les photos de notre stockage, et seulement en ligne.
-	if (dev || !path || url === path) return { src: url };
+	if (dev || url === path) return { src: url };
 
 	const resized = (width: number) =>
 		`/_vercel/image?url=${encodeURIComponent(url)}&w=${width}&q=75`;

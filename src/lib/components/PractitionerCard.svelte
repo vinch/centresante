@@ -22,7 +22,7 @@
 		{#if photo}
 			<img
 				{...photo}
-				sizes="(max-width: 545px) 90vw, (max-width: 1060px) 360px, 265px"
+				sizes="(max-width: 543px) 90vw, (max-width: 799px) 46vw, (max-width: 1060px) 31vw, 265px"
 				alt="{practitioner.first_name} {practitioner.last_name}"
 				class="photo"
 			/>

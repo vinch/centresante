@@ -30,7 +30,7 @@
 		<aside class="sidebar">
 			<div class="photo-wrap">
 				{#if photo}
-					<img {...photo} sizes="(max-width: 800px) 90vw, 320px" alt={fullName} class="photo" />
+					<img {...photo} sizes="320px" alt={fullName} class="photo" />
 				{:else}
 					<div class="photo placeholder" aria-hidden="true">
 						<span>{practitioner.first_name[0]}{practitioner.last_name[0]}</span>
