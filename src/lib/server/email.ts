@@ -18,7 +18,7 @@ export async function sendContactEmail(
 	const fallbackTo = CONTACT_TO_EMAIL || from;
 
 	if (!RESEND_API_KEY || RESEND_API_KEY.startsWith('re_xxxxx')) {
-		console.info('[contact] Resend non configuré — message loggé:', payload);
+		console.warn('[contact] Resend non configuré : e-mail non envoyé pour', payload.locationName);
 		return { ok: true };
 	}
 
