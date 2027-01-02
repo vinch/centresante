@@ -1,8 +1,8 @@
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { CONTACT_LIMITS } from '$lib/contact';
-import { getLocations, isSupabaseConfigured } from '$lib/data/content';
-import { sendContactEmail } from '$lib/server/email';
+import { CONTACT_LIMITS } from '#lib/contact.ts';
+import { getLocations, isSupabaseConfigured } from '#lib/data/content.ts';
+import { sendContactEmail } from '#lib/server/email.ts';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const locations = await getLocations(locals.supabase);

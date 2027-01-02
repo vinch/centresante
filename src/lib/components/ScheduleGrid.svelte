@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { PractitionerSchedule } from '$lib/types/practitioner';
-	import type { Location } from '$lib/types/location';
-	import { hasAnySchedule, scheduleRowsByDay, schedulesForLocation } from '$lib/schedule';
+	import type { PractitionerSchedule } from '#lib/types/practitioner.ts';
+	import type { Location } from '#lib/types/location.ts';
+	import { hasAnySchedule, scheduleRowsByDay, schedulesForLocation } from '#lib/schedule.ts';
 
 	interface Props {
 		schedules: PractitionerSchedule[];

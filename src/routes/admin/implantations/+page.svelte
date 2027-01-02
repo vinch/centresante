@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { NOTHING_CHANGED } from '$lib/admin';
-	import { createClient } from '$lib/supabase/client';
+	import { NOTHING_CHANGED } from '#lib/admin.ts';
+	import { createClient } from '#lib/supabase/client.ts';
 	import { onMount } from 'svelte';
-	import type { Location, LocationUpdate } from '$lib/types/location';
-	import { normalizePhone } from '$lib/phone';
+	import type { Location, LocationUpdate } from '#lib/types/location.ts';
+	import { normalizePhone } from '#lib/phone.ts';
 
 	let supabase = createClient();
 	let locations = $state<Location[]>([]);

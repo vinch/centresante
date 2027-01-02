@@ -1,5 +1,5 @@
-import type { Practitioner } from '$lib/types/practitioner';
-import { formatPhoneDisplay, phoneTelHref } from '$lib/phone';
+import type { Practitioner } from '#lib/types/practitioner.ts';
+import { formatPhoneDisplay, phoneTelHref } from '#lib/phone.ts';
 
 export type BookingMethodType = 'url' | 'email' | 'phone';
 

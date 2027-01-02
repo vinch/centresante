@@ -1,4 +1,4 @@
-import { getLocationBySlug, getPractitioners } from '$lib/data/content';
+import { getLocationBySlug, getPractitioners } from '#lib/data/content.ts';
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 

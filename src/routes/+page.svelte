@@ -1,6 +1,6 @@
 <script lang="ts">
-	import LocationCard from '$lib/components/LocationCard.svelte';
-	import JsonLd from '$lib/components/JsonLd.svelte';
+	import LocationCard from '#lib/components/LocationCard.svelte';
+	import JsonLd from '#lib/components/JsonLd.svelte';
 
 	let { data } = $props();
 </script>

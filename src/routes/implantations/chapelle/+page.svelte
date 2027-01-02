@@ -1,8 +1,8 @@
 <script lang="ts">
-	import MapEmbed from '$lib/components/MapEmbed.svelte';
-	import PractitionerCard from '$lib/components/PractitionerCard.svelte';
-	import LocationPresence from '$lib/components/LocationPresence.svelte';
-	import PhoneLink from '$lib/components/PhoneLink.svelte';
+	import MapEmbed from '#lib/components/MapEmbed.svelte';
+	import PractitionerCard from '#lib/components/PractitionerCard.svelte';
+	import LocationPresence from '#lib/components/LocationPresence.svelte';
+	import PhoneLink from '#lib/components/PhoneLink.svelte';
 
 	let { data } = $props();
 	const loc = $derived(data.location);

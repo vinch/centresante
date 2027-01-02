@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { Location } from '$lib/types/location';
+	import type { Location } from '#lib/types/location.ts';
 	import { enhance } from '$app/forms';
-	import { CONTACT_LIMITS } from '$lib/contact';
+	import { CONTACT_LIMITS } from '#lib/contact.ts';
 
 	interface Props {
 		locations: Location[];
@@ -27,13 +27,13 @@
 <form
 	method="POST"
 	class="form"
-	use:enhance={() => {
+	{@attach enhance(() => {
 		submitting = true;
 		return async ({ update }) => {
 			await update();
 			submitting = false;
 		};
-	}}
+	})}
 >
 	<input type="hidden" name="form_started_at" value={formStartedAt} />
 	{#if form?.success}

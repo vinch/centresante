@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { BookingMethod } from '$lib/booking';
-	import { portal } from '$lib/actions/portal';
+	import type { BookingMethod } from '#lib/booking.ts';
+	import { portal } from '#lib/attachments/portal.ts';
 
 	interface Props {
 		practitionerName: string;
@@ -25,7 +25,7 @@
 <svelte:window onkeydown={onKeydown} />
 
 <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-<div class="overlay" use:portal onclick={onclose}>
+<div class="overlay" {@attach portal} onclick={onclose}>
 	<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
 	<div
 		class="modal"

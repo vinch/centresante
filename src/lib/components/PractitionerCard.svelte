@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { PractitionerWithLocation } from '$lib/types/practitioner';
-	import { photoUrl } from '$lib/data/content';
+	import type { PractitionerWithLocation } from '#lib/types/practitioner.ts';
+	import { photoUrl } from '#lib/data/content.ts';
 	import ScheduleGrid from './ScheduleGrid.svelte';
 	import BookingButton from './BookingButton.svelte';
 

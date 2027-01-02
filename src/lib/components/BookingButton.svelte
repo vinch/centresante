@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { Practitioner } from '$lib/types/practitioner';
+	import type { Practitioner } from '#lib/types/practitioner.ts';
 	import BookingModal from './BookingModal.svelte';
-	import { directBookingUrl, getBookingMethods, hasBookingOptions } from '$lib/booking';
+	import { directBookingUrl, getBookingMethods, hasBookingOptions } from '#lib/booking.ts';
 
 	interface Props {
 		practitioner: Pick<

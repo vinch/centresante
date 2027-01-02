@@ -4,7 +4,7 @@ Site marketing multi-implantations pour [Centre Santé](https://www.centresante.
 
 ## Stack
 
-- SvelteKit 2 + Svelte 5 + TypeScript
+- SvelteKit 3 + Svelte 5 + TypeScript, Node 26
 - Supabase (Postgres, Auth OTP, Storage)
 - Resend (emails formulaire contact)
 - Vercel

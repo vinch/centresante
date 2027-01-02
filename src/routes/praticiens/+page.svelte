@@ -1,5 +1,5 @@
 <script lang="ts">
-	import PractitionerCard from '$lib/components/PractitionerCard.svelte';
+	import PractitionerCard from '#lib/components/PractitionerCard.svelte';
 	import { goto } from '$app/navigation';
 
 	let { data } = $props();
@@ -30,8 +30,7 @@
 		<div class="filters" role="tablist" aria-label="Filtrer par cabinet">
 			<button
 				type="button"
-				class="filter"
-				class:active={data.activeCabinet === 'all'}
+				class={['filter', { active: data.activeCabinet === 'all' }]}
 				onclick={() => filter('all')}
 			>
 				Tous
@@ -39,8 +38,7 @@
 			{#each data.locations as loc}
 				<button
 					type="button"
-					class="filter"
-					class:active={data.activeCabinet === loc.slug}
+					class={['filter', { active: data.activeCabinet === loc.slug }]}
 					onclick={() => filter(loc.slug)}
 				>
 					{loc.name}

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import ScheduleGrid from '$lib/components/ScheduleGrid.svelte';
-	import BookingButton from '$lib/components/BookingButton.svelte';
-	import { photoUrl } from '$lib/data/content';
+	import ScheduleGrid from '#lib/components/ScheduleGrid.svelte';
+	import BookingButton from '#lib/components/BookingButton.svelte';
+	import { photoUrl } from '#lib/data/content.ts';
 
 	let { data } = $props();
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import LocationCard from '$lib/components/LocationCard.svelte';
+	import LocationCard from '#lib/components/LocationCard.svelte';
 
 	let { data } = $props();
 </script>

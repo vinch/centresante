@@ -1,5 +1,5 @@
-import type { Location } from "$lib/types/location";
-import type { PractitionerWithLocation } from "$lib/types/practitioner";
+import type { Location } from "#lib/types/location.ts";
+import type { PractitionerWithLocation } from "#lib/types/practitioner.ts";
 
 /** Contenu de secours quand Supabase n'est pas encore configuré */
 export const SEED_LOCATIONS: Location[] = [
