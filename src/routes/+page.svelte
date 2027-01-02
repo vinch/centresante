@@ -1,4 +1,6 @@
 <script lang="ts">
+	import logo1 from '#lib/assets/logo1-large.webp';
+	import logo2 from '#lib/assets/logo2-large.webp';
 	import LocationCard from '#lib/components/LocationCard.svelte';
 	import JsonLd from '#lib/components/JsonLd.svelte';
 
@@ -33,7 +35,7 @@
 
 		<div class="hero-visual">
 			<div class="col col-left">
-				<img src="/logo1.png" alt="" class="hex" />
+				<img src={logo1} alt="" class="hex" />
 				<a class="float" href="/implantations/chapelle">
 					<span>Chapelle</span>
 					<strong>Kiné sportive &amp; générale</strong>
@@ -44,7 +46,7 @@
 					<span>Godarville</span>
 					<strong>Femmes &amp; enfants</strong>
 				</a>
-				<img src="/logo2.png" alt="" class="hex" />
+				<img src={logo2} alt="" class="hex" />
 			</div>
 		</div>
 	</div>

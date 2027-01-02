@@ -1,8 +1,17 @@
 <script lang="ts">
 	import PractitionerCard from '#lib/components/PractitionerCard.svelte';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 
 	let { data } = $props();
+
+	const activeCabinet = $derived(page.url.searchParams.get('cabinet') || 'all');
+	const location = $derived(data.locations.find((l) => l.slug === activeCabinet));
+	const practitioners = $derived(
+		location
+			? data.practitioners.filter((p) => p.locations.some((l) => l.id === location.id))
+			: data.practitioners
+	);
 
 	function filter(slug: string) {
 		const q = slug === 'all' ? '/praticiens' : `/praticiens?cabinet=${slug}`;
@@ -30,7 +39,7 @@
 		<div class="filters" role="tablist" aria-label="Filtrer par cabinet">
 			<button
 				type="button"
-				class={['filter', { active: data.activeCabinet === 'all' }]}
+				class={['filter', { active: activeCabinet === 'all' }]}
 				onclick={() => filter('all')}
 			>
 				Tous
@@ -38,7 +47,7 @@
 			{#each data.locations as loc}
 				<button
 					type="button"
-					class={['filter', { active: data.activeCabinet === loc.slug }]}
+					class={['filter', { active: activeCabinet === loc.slug }]}
 					onclick={() => filter(loc.slug)}
 				>
 					{loc.name}
@@ -46,14 +55,14 @@
 			{/each}
 		</div>
 
-		{#if data.practitioners.length === 0}
+		{#if practitioners.length === 0}
 			<p class="empty">
 				L'équipe sera bientôt présentée ici. En attendant,
 				<a href="/contact">contactez-nous</a>.
 			</p>
 		{:else}
 			<div class="grid">
-				{#each data.practitioners as practitioner}
+				{#each practitioners as practitioner (practitioner.id)}
 					<PractitionerCard {practitioner} />
 				{/each}
 			</div>

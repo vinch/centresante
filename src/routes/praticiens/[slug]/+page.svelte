@@ -1,12 +1,12 @@
 <script lang="ts">
 	import ScheduleGrid from '#lib/components/ScheduleGrid.svelte';
 	import BookingButton from '#lib/components/BookingButton.svelte';
-	import { photoUrl } from '#lib/data/content.ts';
+	import { photoAttributes } from '#lib/photo.ts';
 
 	let { data } = $props();
 
 	const practitioner = $derived(data.practitioner);
-	const photo = $derived(photoUrl(practitioner.photo_path));
+	const photo = $derived(photoAttributes(practitioner.photo_path));
 	const fullName = $derived(`${practitioner.first_name} ${practitioner.last_name}`);
 	const hasSchedules = $derived((practitioner.schedules ?? []).length > 0);
 </script>
@@ -30,7 +30,7 @@
 		<aside class="sidebar">
 			<div class="photo-wrap">
 				{#if photo}
-					<img src={photo} alt={fullName} class="photo" />
+					<img {...photo} sizes="320px" alt={fullName} class="photo" />
 				{:else}
 					<div class="photo placeholder" aria-hidden="true">
 						<span>{practitioner.first_name[0]}{practitioner.last_name[0]}</span>

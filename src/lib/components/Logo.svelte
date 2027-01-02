@@ -1,4 +1,7 @@
 <script lang="ts">
+	import logo1 from '#lib/assets/logo1-small.webp';
+	import logo2 from '#lib/assets/logo2-small.webp';
+
 	interface Props {
 		compact?: boolean;
 	}
@@ -7,9 +10,9 @@
 </script>
 
 <span class={['logo', { compact }]}>
-	<img src="/logo1.png" alt="" class="mark" />
+	<img src={logo1} alt="" class="mark" />
 	<span class="wordmark">Centre Santé</span>
-	<img src="/logo2.png" alt="" class="mark" />
+	<img src={logo2} alt="" class="mark" />
 </span>
 
 <style>

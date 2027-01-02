@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { PractitionerWithLocation } from '#lib/types/practitioner.ts';
-	import { photoUrl } from '#lib/data/content.ts';
+	import { photoAttributes } from '#lib/photo.ts';
 	import ScheduleGrid from './ScheduleGrid.svelte';
 	import BookingButton from './BookingButton.svelte';
 
@@ -11,7 +11,7 @@
 
 	let { practitioner, locationId }: Props = $props();
 
-	const photo = $derived(photoUrl(practitioner.photo_path));
+	const photo = $derived(photoAttributes(practitioner.photo_path));
 	const profileHref = $derived(`/praticiens/${practitioner.slug}`);
 	const hasSchedules = $derived((practitioner.schedules ?? []).length > 0);
 	const locationLabel = $derived(practitioner.locations.map((l) => l.name).join(' · '));
@@ -20,7 +20,12 @@
 <article class="card">
 	<a class="photo-wrap" href={profileHref} aria-label="Voir la fiche de {practitioner.first_name} {practitioner.last_name}">
 		{#if photo}
-			<img src={photo} alt="{practitioner.first_name} {practitioner.last_name}" class="photo" />
+			<img
+				{...photo}
+				sizes="(max-width: 543px) 90vw, (max-width: 799px) 46vw, (max-width: 1060px) 31vw, 265px"
+				alt="{practitioner.first_name} {practitioner.last_name}"
+				class="photo"
+			/>
 		{:else}
 			<div class="photo placeholder" aria-hidden="true">
 				<span>{practitioner.first_name[0]}{practitioner.last_name[0]}</span>
